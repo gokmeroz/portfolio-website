@@ -2,6 +2,8 @@
 // cabinet, which shows the same explanations on its screen.
 import { Bot, Eye, Palette, Plane, type LucideIcon } from "lucide-react";
 import { activities, type Activity } from "./activities";
+import nummoriaLogo from "../assets/logos/nummoria.webp";
+import hftBtcLogo from "../assets/logos/hft-btc.webp";
 import nummoriaTrailer from "../assets/videos/brag-nummoria.mp4";
 import nummoriaTrailerPoster from "../assets/videos/brag-nummoria-poster.jpg";
 import reprobotTrailer from "../assets/videos/brag-reprobot.mp4";
@@ -85,7 +87,7 @@ export const projects: Project[] = [
   {
     id: "nummoria",
     title: "NUMMORIA ~ AI-Powered Personal Finance System",
-    logoSrc: "/logos/nummoria_logo.png",
+    logoSrc: nummoriaLogo,
     description:
       "Most finance apps are either too simplistic or unnecessarily complex — Nummoria bridges that gap with a unified system where income, expenses, and investments coexist in one place instead of spreadsheets and fragmented tools. It's a full-stack platform (React/Vite/TailwindCSS frontend, Node.js/Express/MongoDB backend) handling the complete financial lifecycle, with a domain-driven architecture built to extend into AI-assisted insights on top of transaction data.",
     highlights: [
@@ -165,7 +167,7 @@ export const projects: Project[] = [
   {
     id: "hft-btc",
     title: "High-Frequency Trading of Bitcoin and Other Coins",
-    logoSrc: "/logos/hft_btc.jpg",
+    logoSrc: hftBtcLogo,
     description:
       "In volatile crypto markets, milliseconds matter — this university capstone project, built with teammates Fazlı Altun and Hakan Emir Arslan, explored whether an automated system could detect and execute profitable trades faster than human decision-making. A Python backend handled predictive modeling and trade-signal generation over real-time Binance market data, paired with a React/TypeScript/TailwindCSS dashboard for live prices, trade history, and performance metrics.",
     highlights: [

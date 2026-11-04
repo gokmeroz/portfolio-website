@@ -190,11 +190,11 @@ function ProjectCard({
             <img
               src={project.logoSrc}
               alt={`${project.title} logo`}
+              width={144}
+              height={144}
+              loading="lazy"
+              decoding="async"
               className="h-full w-full object-contain"
-              onError={(e) => {
-                (e.currentTarget as HTMLImageElement).src =
-                  "/logos/nummoria_logo.png";
-              }}
             />
           )}
         </div>

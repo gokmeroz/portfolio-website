@@ -2,47 +2,71 @@
 import { useEffect, useRef, useState } from "react";
 import Section from "../components/Section";
 import SectionHeader from "../components/SectionHeader";
+import supervisedLearningWithScikitLearn from "../assets/certificates/supervised-learning-with-scikit-learn.webp";
+import supervisedLearningWithScikitLearnThumb from "../assets/certificates/supervised-learning-with-scikit-learn-thumb.webp";
+import metaIntroDatabases from "../assets/certificates/meta-intro-databases.webp";
+import metaIntroDatabasesThumb from "../assets/certificates/meta-intro-databases-thumb.webp";
+import michiganSql from "../assets/certificates/michigan-sql.webp";
+import michiganSqlThumb from "../assets/certificates/michigan-sql-thumb.webp";
+import udemyNodeExpressMongodb from "../assets/certificates/udemy-node-express-mongodb.webp";
+import udemyNodeExpressMongodbThumb from "../assets/certificates/udemy-node-express-mongodb-thumb.webp";
+import metaProgrammingPython from "../assets/certificates/meta-programming-python.webp";
+import metaProgrammingPythonThumb from "../assets/certificates/meta-programming-python-thumb.webp";
+import coloradoRequirementsSecureDev from "../assets/certificates/colorado-requirements-secure-dev.webp";
+import coloradoRequirementsSecureDevThumb from "../assets/certificates/colorado-requirements-secure-dev-thumb.webp";
+import udemyAspnetCore9 from "../assets/certificates/udemy-aspnet-core-9.webp";
+import udemyAspnetCore9Thumb from "../assets/certificates/udemy-aspnet-core-9-thumb.webp";
+import metaVersionControl from "../assets/certificates/meta-version-control.webp";
+import metaVersionControlThumb from "../assets/certificates/meta-version-control-thumb.webp";
 
 const groups = [
   {
     title: "Supervised Learning with scikit-learn",
     from: "DataCamp",
-    certificate_url: "/certificates/supervised-Learning-with-scikit-learn.jpg",
+    certificate_url: supervisedLearningWithScikitLearn,
+    thumbnail_url: supervisedLearningWithScikitLearnThumb,
   },
   {
     title: "Introduction to Databases for Back-End Development",
     from: "Meta",
-    certificate_url: "/certificates/meta-intro-databases.jpeg",
+    certificate_url: metaIntroDatabases,
+    thumbnail_url: metaIntroDatabasesThumb,
   },
   {
     title: "Introduction to Structured Query Language (SQL)",
     from: "University of Michigan",
-    certificate_url: "/certificates/michigan-sql.jpeg",
+    certificate_url: michiganSql,
+    thumbnail_url: michiganSqlThumb,
   },
   {
     title: "Node.js, Express, MongoDB & More — The Complete Bootcamp",
     from: "Udemy",
-    certificate_url: "/certificates/udemy-node-express-mongodb.jpg",
+    certificate_url: udemyNodeExpressMongodb,
+    thumbnail_url: udemyNodeExpressMongodbThumb,
   },
   {
     title: "Programming in Python",
     from: "Meta",
-    certificate_url: "/certificates/meta-programming-python.jpeg",
+    certificate_url: metaProgrammingPython,
+    thumbnail_url: metaProgrammingPythonThumb,
   },
   {
     title: "Requirements Gathering for Secure Software Development",
     from: "University of Colorado",
-    certificate_url: "/certificates/colorado-requirements-secure-dev.jpeg",
+    certificate_url: coloradoRequirementsSecureDev,
+    thumbnail_url: coloradoRequirementsSecureDevThumb,
   },
   {
     title: "The Complete ASP.NET Core 9 Course for Busy Developers",
     from: "Udemy",
-    certificate_url: "/certificates/udemy-aspnet-core-9.jpg",
+    certificate_url: udemyAspnetCore9,
+    thumbnail_url: udemyAspnetCore9Thumb,
   },
   {
     title: "Version Control",
     from: "Meta",
-    certificate_url: "/certificates/meta-version-control.jpeg",
+    certificate_url: metaVersionControl,
+    thumbnail_url: metaVersionControlThumb,
   },
 ];
 
@@ -50,13 +74,6 @@ export default function Certificates() {
   const [active, setActive] = useState<number | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
-
-  useEffect(() => {
-    groups.forEach((g) => {
-      const img = new Image();
-      img.src = g.certificate_url;
-    });
-  }, []);
 
   useEffect(() => {
     if (active == null) return;
@@ -99,9 +116,10 @@ export default function Certificates() {
             aria-label={`View certificate: ${g.title} — ${g.from}`}
           >
             <img
-              src={g.certificate_url}
+              src={g.thumbnail_url}
               alt=""
               loading="lazy"
+              decoding="async"
               className="aspect-[4/3] w-full border-b-4 border-[var(--color-border)] object-cover"
             />
             <span className="flex flex-1 flex-col gap-2 p-3">
