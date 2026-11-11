@@ -36,7 +36,7 @@ Do not turn the website into a generic SaaS dashboard, conventional corporate po
 ## Commands
 
 * `npm run dev` — starts the development server; `nodemon` restarts Vite when files under `src/` change
-* `npm run build` — runs `tsc -b`, then builds the production bundle with Vite into `dist/`
+* `npm run build` — runs `tsc -b`, builds the production bundle with Vite into `dist/`, then prerenders the page into `dist/index.html` (see "Prerender and crawler files")
 * `npm run lint` — runs ESLint over the repository
 * `npm run preview` — serves the production build locally
 * `npm run deploy` — builds, syncs the output to S3, and invalidates CloudFront
@@ -93,6 +93,14 @@ Both deployment paths configure:
 * all other, Vite-hashed assets with `immutable` and a one-year cache duration
 
 CloudFront must therefore be invalidated for updated `index.html` to become visible reliably. Any new static asset added under `public/` with a fixed, non-hashed filename needs the same `no-cache` treatment in both deploy paths, or it will suffer the same stale-browser-cache problem the resume PDF once did.
+
+### Prerender and crawler files
+
+`npm run build` ends with a prerender pass: `vite build --ssr src/prerender.tsx` renders `<App />` to a string and `scripts/prerender.mjs` injects it into `dist/index.html`, so crawlers and link scrapers that do not run JavaScript receive the content. The browser still mounts with `createRoot` (not `hydrateRoot`) and replaces that markup, so there are no hydration constraints — but components must not touch `window`/`document`/storage during render (effects are fine), or the build fails. The SSR pass stubs CSS imports (`vite.config.ts`).
+
+`public/robots.txt` and `public/sitemap.xml` have fixed filenames and are uploaded with `no-cache` by both deploy paths. The share image is `public/og-image-v1.png`; it is versioned in its filename instead — to replace it, add `og-image-v2.png` and update the URLs in `index.html`. The canonical host is `https://www.gokmeroz.com/` (the apex redirects to it).
+
+Images used by components live under `src/assets/` (`logos/`, `certificates/`, `icons/`) and are imported so Vite hashes them. Do not add content images to `public/`: they would be served `immutable` under a fixed name.
 
 ### Resume file (managed outside the repo)
 
