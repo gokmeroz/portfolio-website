@@ -91,7 +91,14 @@ export default function BootSequence() {
             className={`boot-sequence__title ${lineCount >= BEAT_COUNT ? "is-shown" : ""}`}
           >
             <p className="caption-box">Ready</p>
-            <p className="boot-sequence__name">Göktuğ Mert Özdoğan</p>
+            {/* decorative (the splash is aria-hidden), so the Ö is drawn
+                directly — see .display-cap-o */}
+            <p className="boot-sequence__name">
+              Göktuğ Mert{" "}
+              <span className="whitespace-nowrap">
+                <span className="display-cap-o">O</span>zdoğan
+              </span>
+            </p>
           </div>
           <div className="boot-sequence__meter">
             {Array.from({ length: BEAT_COUNT }, (_, i) => (

@@ -10,15 +10,16 @@ type ProofCard = {
 const cards: ProofCard[] = [
   {
     stat: "10,000+",
-    description: "Halkbank — enterprise banking workflow optimization",
+    description:
+      "Employees served by the Halkbank Personnel Absence System I contributed to",
   },
   {
     stat: "Solo-Built",
     description: "Product — live web platform, iOS in progress",
   },
   {
-    stat: "Inzva AI Projects #10",
-    description: "Agentic AI research contributor",
+    stat: "2nd of 7",
+    description: "ReproBot at the inzva AI Projects #10 showcase",
   },
 ];
 

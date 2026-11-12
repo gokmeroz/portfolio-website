@@ -57,11 +57,11 @@ export default function App() {
         <Hero />
         <About />
         <ProfessionalProof />
+        <Works />
+        <InterviewMert />
         <Skills />
         <RecentActivity />
         <Certificates />
-        <Works />
-        <InterviewMert />
         <Services />
         <Contact />
         <Articles />

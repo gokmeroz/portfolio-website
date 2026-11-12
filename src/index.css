@@ -668,6 +668,38 @@ button.pixel-chip:hover {
   text-shadow: 4px 4px 0 var(--color-accent);
 }
 
+/* Capital Ö for the display font, which draws its own at lowercase height
+   (hero name, boot splash): an O with a two-dot diaeresis drawn on
+   the font's own pixel grid (1px = 0.125em), one row above the cap height. */
+.display-cap-o {
+  position: relative;
+  display: inline-block;
+}
+
+.display-cap-o::before,
+.display-cap-o::after {
+  content: "";
+  position: absolute;
+  top: -0.125em;
+  width: 0.25em;
+  height: 0.125em;
+  background: currentColor;
+  box-shadow: var(--cap-o-shadow, none);
+}
+
+/* the hero name's dots carry the same red offset as its text-shadow */
+.hero-name .display-cap-o {
+  --cap-o-shadow: 4px 4px 0 var(--color-accent);
+}
+
+.display-cap-o::before {
+  left: 0.125em;
+}
+
+.display-cap-o::after {
+  left: 0.5em;
+}
+
 .hero-tagline {
   font-family: var(--font-display);
   font-size: clamp(15px, 3vw, 24px);

@@ -12,7 +12,18 @@ export default function Hero() {
           <p className="caption-box">Hi, my name is</p>
 
           {/* Name */}
-          <h1 className="hero-name mt-6">Göktuğ Mert Özdoğan.</h1>
+          {/* Press Start 2P draws a capital Ö at lowercase height, so the
+              visible name builds it from an O plus two pixel dots
+              (.display-cap-o); assistive tech reads the plain text. */}
+          <h1 className="hero-name mt-6">
+            <span className="sr-only">Göktuğ Mert Özdoğan.</span>
+            <span aria-hidden="true">
+              Göktuğ Mert{" "}
+              <span className="whitespace-nowrap">
+                <span className="display-cap-o">O</span>zdoğan.
+              </span>
+            </span>
+          </h1>
 
           {/* Tagline */}
           <h2 className="hero-tagline mt-4">
@@ -45,6 +56,16 @@ export default function Hero() {
               <FileCheck2 size={12} strokeWidth={2.25} className="mr-1.5 shrink-0" />
               Turkish citizen — visa sponsorship needed outside Turkey
             </span>
+          </div>
+
+          {/* Next step for a visitor with thirty seconds */}
+          <div className="mt-8 flex flex-wrap items-center gap-4">
+            <a href="#projects" className="pixel-btn primary">
+              View projects
+            </a>
+            <a href="#contact" className="pixel-btn">
+              Get in touch
+            </a>
           </div>
         </div>
 
