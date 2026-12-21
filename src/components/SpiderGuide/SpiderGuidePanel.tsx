@@ -1,3 +1,4 @@
+import { TourWelcome } from "./GuideTour";
 import { X, RotateCcw } from "lucide-react";
 import spider from "../../assets/icons/spider.svg";
 import Modal from "../Modal";
@@ -98,7 +99,13 @@ export default function SpiderGuidePanel({
         </div>
         {entries.length === 0 ? (
           <div className="flex flex-1 flex-col gap-4 overflow-y-auto p-4">
-            <p className="guide-intro">What do you want to know about Mert?</p>
+            <TourWelcome
+              persona={selectedPersona}
+              select={(id) => {
+                const intent = intentById.get(id);
+                if (intent) onSelectIntent(intent);
+              }}
+            />
             <div>
               <span className="guide-label">Choose a perspective</span>
               <div
@@ -144,6 +151,7 @@ export default function SpiderGuidePanel({
           </div>
         ) : (
           <SpiderGuideResults
+            persona={selectedPersona}
             entries={entries}
             intentById={intentById}
             onSelectIntent={onSelectIntent}

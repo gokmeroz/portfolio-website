@@ -1,5 +1,10 @@
+import { GuideAnswer } from "./GuideTour";
+import type { GuideVisitorPersona } from "../../data/spiderGuide";
 import { CATEGORY_LABELS } from "../../data/spiderGuide/categories";
-import type { GuideIntent, IntentMatchResult } from "../../lib/spiderGuide/types";
+import type {
+  GuideIntent,
+  IntentMatchResult,
+} from "../../lib/spiderGuide/types";
 import SpiderGuideFollowUps from "./SpiderGuideFollowUps";
 
 export type SpiderGuideLogEntry = {
@@ -10,6 +15,7 @@ export type SpiderGuideLogEntry = {
 };
 
 type SpiderGuideResultsProps = {
+  persona: GuideVisitorPersona;
   entries: SpiderGuideLogEntry[];
   intentById: Map<string, GuideIntent>;
   onSelectIntent: (intent: GuideIntent) => void;
@@ -45,13 +51,18 @@ function OptionButtons({
 }
 
 export default function SpiderGuideResults({
+  persona,
   entries,
   intentById,
   onSelectIntent,
   logRef,
 }: SpiderGuideResultsProps) {
   return (
-    <div ref={logRef} className="flex flex-1 min-h-[80px] flex-col gap-3 p-3 overflow-y-auto" aria-live="polite">
+    <div
+      ref={logRef}
+      className="flex flex-1 min-h-[80px] flex-col gap-3 p-3 overflow-y-auto"
+      aria-live="polite"
+    >
       {entries.map((entry) => (
         <div key={entry.id} className="flex flex-col gap-2">
           <div className="pixel-guide-msg user self-end">{entry.query}</div>
@@ -68,12 +79,12 @@ export default function SpiderGuideResults({
           ) : entry.result.status === "matched" ? (
             <div className="pixel-guide-msg bot pixel-guide-msg--matched self-start">
               <div className="pixel-guide-result-meta">
-                <span className="pixel-guide-status-label">Knowledge match found</span>
+                <span className="pixel-guide-status-label">Spidey-Guide</span>
                 <span className="pixel-guide-category-chip">
                   {CATEGORY_LABELS[entry.result.intent.category]}
                 </span>
               </div>
-              <p className="mt-2">{entry.result.intent.answer}</p>
+              <GuideAnswer intent={entry.result.intent} persona={persona} />
               <SpiderGuideFollowUps
                 intent={entry.result.intent}
                 intentById={intentById}
@@ -82,13 +93,21 @@ export default function SpiderGuideResults({
             </div>
           ) : entry.result.status === "ambiguous" ? (
             <div className="pixel-guide-msg bot self-start">
-              <p>Not sure which one you mean &mdash; did you mean one of these?</p>
-              <OptionButtons intents={entry.result.candidates} onSelectIntent={onSelectIntent} />
+              <p>
+                Not sure which one you mean &mdash; did you mean one of these?
+              </p>
+              <OptionButtons
+                intents={entry.result.candidates}
+                onSelectIntent={onSelectIntent}
+              />
             </div>
           ) : (
             <div className="pixel-guide-msg bot self-start">
               <p>{UNSUPPORTED_MESSAGE}</p>
-              <OptionButtons intents={entry.result.suggestions} onSelectIntent={onSelectIntent} />
+              <OptionButtons
+                intents={entry.result.suggestions}
+                onSelectIntent={onSelectIntent}
+              />
             </div>
           )}
         </div>

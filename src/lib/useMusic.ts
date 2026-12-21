@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect } from "react";
+import { useRef, useState, useEffect, useCallback } from "react";
 
 // A slow eight-bar loop. Schedule on the audio clock so the two voices stay in sync.
 const harmony = [
@@ -72,22 +72,48 @@ function soundtrack(ctx: AudioContext) {
   };
 }
 
+// Procedural thunder. Schedule the rumble just behind the bolt and reuse
+// the music context so the sound switch also cuts off pending effects.
+function thunder(ctx: AudioContext) {
+  const at = ctx.currentTime + 0.5;
+  const noise = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate);
+  const data = noise.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  const sound = ctx.createBufferSource();
+  sound.buffer = noise;
+  const filter = ctx.createBiquadFilter();
+  filter.type = "lowpass";
+  filter.frequency.setValueAtTime(450, at);
+  filter.frequency.exponentialRampToValueAtTime(65, at + 2.6);
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(0, at);
+  gain.gain.linearRampToValueAtTime(0.27, at + 0.08);
+  gain.gain.exponentialRampToValueAtTime(0.1, at + 0.45);
+  gain.gain.linearRampToValueAtTime(0.21, at + 0.62);
+  gain.gain.exponentialRampToValueAtTime(0.0001, at + 2.9);
+  sound.connect(filter).connect(gain).connect(ctx.destination);
+  sound.start(at);
+}
+
 export function useMusic() {
-  const stop = useRef<(() => void) | null>(null);
+  const player = useRef<{ ctx: AudioContext; stop: () => void } | null>(null);
   const [on, setOn] = useState(false);
-  useEffect(() => () => stop.current?.(), []);
+  useEffect(() => () => player.current?.stop(), []);
+  const rumble = useCallback(() => {
+    if (player.current) thunder(player.current.ctx);
+  }, []);
   function toggle() {
-    if (stop.current) {
-      stop.current();
-      stop.current = null;
+    if (player.current) {
+      player.current.stop();
+      player.current = null;
     } else {
       const ctx = new AudioContext();
       void ctx.resume();
-      stop.current = soundtrack(ctx);
+      player.current = { ctx, stop: soundtrack(ctx) };
     }
-    setOn(!!stop.current);
+    setOn(!!player.current);
   }
-  return { on, toggle };
+  return { on, toggle, rumble };
 }
 
 const scale = [57, 59, 61, 64, 66, 69, 71, 73];

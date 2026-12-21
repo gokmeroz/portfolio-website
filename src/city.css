@@ -1,0 +1,377 @@
+.harbor {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.hero[data-light="day"] {
+  --upper: #081358;
+  --lower: #144c9e;
+}
+.hero[data-light="dawn"] {
+  --upper: #160c49;
+  --lower: #854668;
+}
+.hero[data-light="gold"] {
+  --upper: #180936;
+  --lower: #692550;
+}
+.hero[data-weather="Snow"] {
+  --upper: #070c3a;
+  --lower: #152765;
+}
+.hero[data-light="midnight"] {
+  --upper: #05072c;
+  --lower: #090942;
+}
+.hero:is(
+  [data-weather="Rain"],
+  [data-weather="Thunder"],
+  [data-weather="Fog"]
+) {
+  --upper: #050a22;
+  --lower: #0d2750;
+}
+.hero[data-light="dawn"] .city {
+  filter: hue-rotate(-20deg) saturate(0.82) brightness(1.12);
+}
+.hero[data-weather="Cloudy"] .city {
+  filter: saturate(0.68) brightness(0.9);
+}
+.hero[data-weather="Fog"] .city {
+  filter: saturate(0.52) brightness(1.06) contrast(0.67);
+}
+.hero[data-weather="Rain"] .city {
+  filter: none;
+}
+.hero[data-weather="Thunder"] .city {
+  filter: brightness(0.82);
+}
+.hero[data-weather="Snow"] .city {
+  filter: none;
+}
+.hero:is(
+    [data-light="day"],
+    [data-light="dawn"],
+    [data-light="gold"],
+    [data-weather="Thunder"],
+    [data-weather="Rain"],
+    [data-weather="Fog"],
+    [data-weather="Snow"]
+  )
+  .starlight
+  > :is(i, b) {
+  display: none;
+}
+.hero:is([data-light="gold"], [data-light="dawn"]):is(
+    [data-weather="Clear"],
+    [data-weather="Cloudy"]
+  )
+  .moon {
+  left: 59%;
+  top: 37%;
+  width: 8%;
+  height: 15%;
+}
+.hero:is([data-light="gold"], [data-light="dawn"], [data-light="day"])
+  .summary {
+  text-shadow: 0 1px 5px #020521;
+}
+@media (min-width: 741px) and (min-aspect-ratio: 1/1),
+  (min-width: 600px) and (max-height: 560px) and (min-aspect-ratio: 1/1) {
+  .hero:is([data-light="day"], [data-light="gold"], [data-light="dawn"])
+    .sky::after {
+    background:
+      linear-gradient(0deg, #050518fc, transparent 20%),
+      linear-gradient(90deg, #060626de 0%, #080a33b5 33%, transparent 65%),
+      radial-gradient(ellipse 55% 32% at 21% 65%, #050529af, transparent 85%),
+      linear-gradient(#08072d9c, transparent 21%);
+  }
+}
+@media (min-width: 600px) and (max-aspect-ratio: 7/5) and (min-aspect-ratio: 1/1) {
+  .hero:is([data-light="day"], [data-light="gold"], [data-light="dawn"])
+    .sky::after {
+    background:
+      linear-gradient(0deg, #050518f5, transparent 19%),
+      linear-gradient(90deg, #060629ef 12%, #060629bb 46%, transparent 71%),
+      linear-gradient(#08072d9c, transparent 21%);
+  }
+}
+@media (max-width: 740px) and (min-height: 561px),
+  (max-width: 599px),
+  (max-aspect-ratio: 1/1) {
+  .hero {
+    background: linear-gradient(
+      var(--upper, #060633) 18%,
+      var(--lower, #0b0b51) 75%,
+      #050518
+    );
+  }
+  .hero .sky {
+    mask-image: linear-gradient(transparent, black 14%);
+  }
+  .hero:is([data-light="dawn"], [data-light="gold"]) .sky {
+    mask-image: linear-gradient(transparent, black 22%);
+  }
+  .hero .sky::after {
+    background: linear-gradient(
+      #06063340,
+      transparent 35%,
+      transparent 76%,
+      #050518fc
+    );
+  }
+  .hero .summary {
+    text-shadow: 0 2px 3px #040421;
+  }
+}
+.city-clock {
+  position: relative;
+}
+.location {
+  min-height: 40px;
+  padding: 0 8px;
+  margin-left: -8px;
+  border-radius: 5px;
+  white-space: nowrap;
+  background: #06061e73;
+  text-shadow: inherit;
+}
+.location:hover,
+.location[aria-expanded="true"] {
+  box-shadow: 0 0 0 1px #ffca6690;
+  background: #090a26ed;
+}
+.location .scene-chevron {
+  width: 15px;
+}
+.location[aria-expanded="true"] .scene-chevron {
+  rotate: 180deg;
+}
+.scene-panel {
+  position: absolute;
+  left: -8px;
+  bottom: calc(100% + 14px);
+  width: min(320px, 94vw);
+  max-height: calc(100dvh - 135px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: #0f1130f7;
+  border: 1px solid #596294;
+  border-radius: 10px;
+  box-shadow: 0 15px 44px #0303149c;
+  padding: 15px 18px 18px;
+  z-index: 3;
+}
+.scene-panel > div:first-child {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.scene-panel > div:first-child button {
+  padding: 8px;
+  margin-right: -8px;
+}
+.scene-panel > div:first-child button:hover {
+  color: var(--color-accent);
+}
+.scene-panel h2 {
+  font: 34px/1 var(--font-title);
+}
+.scene-panel p {
+  font-size: 13px;
+  color: #c5c5df;
+  line-height: 1.55;
+}
+.scene-panel a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: #b1d4ff;
+}
+.scene-picks {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  margin: 14px 0;
+}
+.scene-picks button {
+  border: 1px solid #424879;
+  background: #1e2246;
+  border-radius: 6px;
+  font-size: 14px;
+  padding: 7px 10px;
+  min-height: 38px;
+}
+.scene-picks button[aria-pressed="true"] {
+  background: #ffca66;
+  border-color: #ffca66;
+  color: #101128;
+  font-weight: 600;
+}
+.scene-picks button:hover {
+  border-color: #ffca66;
+}
+@media (max-width: 420px) {
+  .location {
+    gap: 5px;
+  }
+  .location time {
+    padding-left: 6px;
+  }
+  .location .scene-chevron {
+    width: 13px;
+  }
+}
+@media (max-width: 358px) {
+  .location {
+    font-size: 11px;
+    gap: 4px;
+    padding-right: 3px;
+  }
+  .location time {
+    padding-left: 4px;
+  }
+  .location .scene-chevron {
+    width: 11px;
+  }
+}
+@media (max-width: 360px) {
+  .location .country {
+    display: none;
+  }
+}
+@media (max-height: 560px) {
+  .scene-panel {
+    max-height: calc(100dvh - 145px);
+    width: min(440px, 90vw);
+    padding: 10px 14px;
+  }
+  .scene-picks {
+    grid-template-columns: repeat(3, 1fr);
+    margin: 8px 0;
+  }
+  .scene-picks button {
+    font-size: 13px;
+    padding: 4px 6px;
+    min-height: 33px;
+  }
+}
+.panorama-launch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  font-size: 14px;
+  padding: 8px 12px;
+  border: 1px solid #63577e;
+  border-radius: 6px;
+  margin-bottom: 12px;
+  color: #ffd686;
+}
+.panorama-launch:hover {
+  border-color: currentColor;
+}
+.panorama {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  background: #090928;
+  border-radius: 0;
+  overflow: hidden;
+}
+.panorama-window {
+  position: absolute;
+  inset: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+}
+.panorama-window:focus-visible {
+  outline-offset: -5px;
+}
+.panorama-art {
+  position: relative;
+  isolation: isolate;
+  height: 100%;
+  min-width: 150dvh;
+  width: 100%;
+}
+.panorama-art::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  z-index: 1;
+  background: linear-gradient(transparent 78%, #040418aa);
+}
+.exit-panorama,
+.panorama-dial {
+  position: absolute;
+  z-index: 1;
+  box-shadow: 0 3px 10px #08062059;
+  border: 1px solid #ffffff88;
+  background: #080623db;
+  border-radius: 9px;
+}
+.exit-panorama {
+  right: 4vw;
+  top: max(20px, 4vh);
+  padding: 11px;
+}
+.panorama-dial {
+  display: flex;
+  align-items: center;
+  left: 50%;
+  translate: -50%;
+  bottom: max(20px, 4vh);
+  padding: 6px 8px;
+}
+.panorama-dial button {
+  padding: 10px;
+  border-radius: 6px;
+}
+.exit-panorama:hover,
+.panorama-dial button:hover {
+  background: #ffca66;
+  color: #100e28;
+}
+.panorama-dial span {
+  text-align: center;
+  min-width: 155px;
+  font: 28px/1 var(--font-title);
+}
+.panorama-dial small {
+  display: block;
+  text-transform: uppercase;
+  font:
+    11px/1.25 ui-monospace,
+    monospace;
+  letter-spacing: 0.13em;
+  color: #ffca66;
+}
+@media (min-aspect-ratio: 2/1) {
+  .panorama-art {
+    height: 50vw;
+    top: calc(50% - 25vw);
+  }
+}
+@media (max-height: 640px) {
+  .scene-picks {
+    margin: 9px 0;
+  }
+  .scene-picks button {
+    min-height: 34px;
+    padding-block: 4px;
+  }
+  .scene-panel {
+    padding-block: 9px 12px;
+  }
+  .panorama-launch {
+    padding-block: 6px;
+    margin-bottom: 6px;
+  }
+}

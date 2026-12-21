@@ -1,3 +1,4 @@
+import { Trophy } from "./Trophy";
 import type { Music } from "../lib/useMusic";
 import { useEffect, useRef, useState } from "react";
 import { Menu, MessageCircleMore, X } from "lucide-react";
@@ -99,6 +100,7 @@ export default function Nav({ music, ask }: { music: Music; ask: () => void }) {
               <span>Spidey-Guide</span>
             </button>
           )}
+          <Trophy onOpen={() => setMenu(false)} />
           <Sound {...music} />
           <button
             className="hamburger"

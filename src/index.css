@@ -327,7 +327,8 @@
   width: 100%;
   height: 100%;
 }
-.sky::before {
+.sky::before,
+.panorama-art::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -567,7 +568,7 @@ h1 span,
   justify-content: space-between;
   text-shadow: 0 1px 4px #000;
 }
-.location span {
+.location time {
   padding-left: 15px;
   margin-left: 4px;
   border-left: 1px solid #ffffff68;
@@ -822,7 +823,7 @@ h1 span,
   .location svg {
     width: 13px;
   }
-  .location span {
+  .location time {
     padding-left: 8px;
     margin-left: 1px;
   }

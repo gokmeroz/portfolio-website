@@ -1,10 +1,19 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { ArrowUpRight, X, Play, Github } from "lucide-react";
 import Modal from "../components/Modal";
 import Section from "../components/Section";
 import SectionHeader from "../components/SectionHeader";
 import PipelineMachine from "../components/pixelScenes/PipelineMachine";
 import { projects, type Project } from "../data/projects";
+import { isDemo, projectNames, useDiscovery } from "../lib/discovery";
+import "../demos.css";
+
+const experiences = {
+  manti: lazy(() => import("../components/demos/Manti")),
+  nummoria: lazy(() => import("../components/demos/Nummoria")),
+  reprobot: lazy(() => import("../components/demos/ReproBot")),
+  comartist: lazy(() => import("../components/demos/ComArtist")),
+};
 
 function ActionLink({
   href,
@@ -162,26 +171,15 @@ function ProjectTrailer({
   );
 }
 
-const covers = {
-  manti: ["Mantı", "Generating stories offline on a PSP with 64 MiB of RAM."],
-  comartist: [
-    "ComArtist",
-    "A team of AI agents that turns a story idea into a comic.",
-  ],
-  reprobot: [
-    "ReproBot",
-    "Reproducing machine learning experiments from research papers.",
-  ],
-  nummoria: [
-    "Nummoria",
+const summaries = {
+  manti: "Generating stories offline on a PSP with 64 MiB of RAM.",
+  comartist: "A team of AI agents that turns a story idea into a comic.",
+  reprobot: "Reproducing machine learning experiments from research papers.",
+  nummoria:
     "My solo-built personal finance app for income, expenses, and investments.",
-  ],
-  jobpilot: ["JobPilot", "A job application pipeline with human review."],
-  "hft-btc": [
-    "High-frequency trading",
-    "A real-time crypto trading simulator.",
-  ],
-  eyehub: ["Eyehub", "Backend infrastructure for dyslexia research."],
+  jobpilot: "A job application pipeline with human review.",
+  "hft-btc": "A real-time crypto trading simulator.",
+  eyehub: "Backend infrastructure for dyslexia research.",
 };
 
 function ProjectDetails({
@@ -193,16 +191,52 @@ function ProjectDetails({
 }) {
   const { id, title, links, trailer, highlights, techs } = project;
   const [demo, setDemo] = useState(false);
+  const Experience = isDemo(id) ? experiences[id] : null;
+  const [panel, setPanel] = useState(Experience ? "Demo" : "About");
   return (
-    <Modal label={title} onClose={onClose}>
+    <Modal
+      label={title}
+      className={Experience ? "with-demo" : ""}
+      onClose={onClose}
+    >
       <article className="project-detail">
         <div className="dialog-bar">
-          <h2>{title}</h2>
+          <h2>{Experience ? projectNames[id] : title}</h2>
           <button onClick={onClose} aria-label="Close project">
             <X />
           </button>
         </div>
         <div className="detail-content">
+          {Experience && (
+            <div
+              className="project-modes"
+              role="group"
+              aria-label="Project view"
+            >
+              {["Demo", "About", ...(trailer ? ["Trailer"] : [])].map(
+                (name) => (
+                  <button
+                    key={name}
+                    aria-pressed={panel === name}
+                    onClick={() => setPanel(name)}
+                  >
+                    {name}
+                    {name === "Trailer" && <span> · {trailer?.duration}</span>}
+                  </button>
+                ),
+              )}
+            </div>
+          )}
+          {Experience && (
+            <div hidden={panel !== "Demo"}>
+              <Suspense fallback={<p role="status">Opening demo…</p>}>
+                <Experience />
+              </Suspense>
+            </div>
+          )}
+          {panel === "Trailer" && trailer && (
+            <ProjectTrailer trailer={trailer} title={title} />
+          )}
           <div className="flex flex-wrap gap-3">
             {links.code && (
               <ActionLink href={links.code} kind="code">
@@ -228,20 +262,23 @@ function ProjectDetails({
             )}
           </div>
           {demo && <PipelineMachine />}
-          {trailer && <ProjectTrailer trailer={trailer} title={title} />}
-          <ExplainToggle
-            highlights={highlights}
-            explain={project.explain}
-            panelId={`explain-${id}`}
-            inProgress={project.inProgress}
-          />
-          <div className="flex flex-wrap gap-2">
-            {techs.map((item) => (
-              <span key={item} className="pixel-chip">
-                {item}
-              </span>
-            ))}
-          </div>
+          {panel === "About" && (
+            <>
+              <ExplainToggle
+                highlights={highlights}
+                explain={project.explain}
+                panelId={`explain-${id}`}
+                inProgress={project.inProgress}
+              />
+              <div className="flex flex-wrap gap-2">
+                {techs.map((item) => (
+                  <span key={item} className="pixel-chip">
+                    {item}
+                  </span>
+                ))}
+              </div>
+            </>
+          )}
         </div>
       </article>
     </Modal>
@@ -249,31 +286,32 @@ function ProjectDetails({
 }
 
 export default function Works() {
-  const [selected, setSelected] = useState<Project | null>(null);
+  const { screen, open, close, played } = useDiscovery();
+  const selected = projects.find((p) => p.id === screen);
   return (
     <Section id="projects">
       <SectionHeader eyebrow="01 / Portfolio" title="Selected projects" />
       <div className="projects">
         {projects.map((project) => {
-          const [name, summary] = covers[project.id];
-          const featured = [
-            "manti",
-            "comartist",
-            "reprobot",
-            "nummoria",
-          ].includes(project.id);
+          const name = projectNames[project.id];
+          const summary = summaries[project.id];
+          const featured = isDemo(project.id);
           return (
             <article
               key={project.id}
               id={`project-${project.id}`}
               className={featured ? "featured" : "compact"}
             >
-              <button
-                onClick={() => setSelected(project)}
-                aria-haspopup="dialog"
-              >
+              <button onClick={() => open(project.id)} aria-haspopup="dialog">
                 {featured && (
-                  <span aria-hidden="true" className={`art ${project.id}`} />
+                  <span className={`art ${project.id}`}>
+                    <span className="demo-stamp">
+                      <Play size={12} fill="currentColor" aria-hidden="true" />
+                      {isDemo(project.id) && played.includes(project.id)
+                        ? "Replay demo"
+                        : "Try demo"}
+                    </span>
+                  </span>
                 )}
                 <span className="project-caption">
                   <span className="project-name">{name}</span>
@@ -306,7 +344,7 @@ export default function Works() {
         })}
       </div>
       {selected && (
-        <ProjectDetails project={selected} onClose={() => setSelected(null)} />
+        <ProjectDetails key={selected.id} project={selected} onClose={close} />
       )}
     </Section>
   );

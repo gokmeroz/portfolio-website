@@ -1,42 +1,18 @@
 import spider from "../assets/icons/spider.svg";
 import { RESUME_URL } from "../data/profile";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Github, Linkedin, Mail } from "lucide-react";
-import city from "../assets/istanbul-night.webp";
-
-const localTime = new Intl.DateTimeFormat("en-GB", {
-  timeZone: "Europe/Istanbul",
-  hour: "2-digit",
-  minute: "2-digit",
-  second: "2-digit",
-});
-
-function Clock() {
-  const [time, setTime] = useState("--:--:--");
-  useEffect(() => {
-    const tick = () => setTime(localTime.format(new Date()));
-    tick();
-    const timer = window.setInterval(tick, 1000);
-    return () => window.clearInterval(timer);
-  }, []);
-  return (
-    <div className="location">
-      <svg
-        width="16"
-        height="20"
-        viewBox="0 0 16 20"
-        fill="currentColor"
-        aria-hidden="true"
-      >
-        <path
-          fillRule="evenodd"
-          d="M4 0h8v2h2v2h2v8h-2v2h-2v2h-2v2H9v2H7v-2H6v-2H4v-2H2v-2H0V4h2V2h2zm2 4v2H4v4h2v2h4v-2h2V6h-2V4z"
-        />
-      </svg>
-      Istanbul, TR <span>{time}</span>
-    </div>
-  );
-}
+import night from "../assets/istanbul-night.webp";
+import midnight from "../assets/istanbul-midnight.webp";
+import storm from "../assets/istanbul-storm.webp";
+import day from "../assets/istanbul-day.webp";
+import gold from "../assets/istanbul-gold.webp";
+import snow from "../assets/istanbul-snow.webp";
+import Bosphorus from "../components/city/Bosphorus";
+import Panorama from "../components/city/Panorama";
+import CityClock from "../components/city/CityClock";
+import { useIstanbul, type Sky } from "../components/city/istanbul";
+import { useDiscovery } from "../lib/discovery";
 
 export function Socials() {
   return (
@@ -74,20 +50,49 @@ export function Socials() {
   );
 }
 
-type HeroProps = { play: () => void; ask: () => void };
+const daylightArt = { night, midnight, day, gold, dawn: gold };
+const weatherArt = {
+  Snow: snow,
+  Rain: storm,
+  Thunder: storm,
+  Fog: storm,
+  Clear: null,
+  Cloudy: null,
+};
 
-function Skyline({ play, ask }: HeroProps) {
+type HeroProps = { rumble: () => void; play: () => void; ask: () => void };
+
+function SkyArt({
+  sky,
+  rumble,
+  active,
+}: Pick<HeroProps, "rumble"> & { sky: Sky; active: boolean }) {
+  const { light, weather, fireworks } = sky;
+  const cityImage = weatherArt[weather] ?? daylightArt[light];
+  return (
+    <>
+      <img
+        className="city"
+        src={cityImage}
+        fetchPriority="high"
+        alt="Spider-Man sits with his back to us on a rooftop, looking across Istanbul toward Galata Tower."
+      />
+      {active && (
+        <Bosphorus rumble={rumble} key={light + weather + fireworks} {...sky} />
+      )}
+    </>
+  );
+}
+
+function Skyline({ play, ask, sky, rumble }: HeroProps & { sky: Sky }) {
+  const { earn, screen } = useDiscovery();
+  const { light } = sky;
   const [hearts, setHearts] = useState(0);
   const [shower, setShower] = useState(0);
   return (
     <>
       <div className="sky">
-        <img
-          className="city"
-          src={city}
-          fetchPriority="high"
-          alt="Spider-Man sits with his back to us on a rooftop, looking across Istanbul toward Galata Tower."
-        />
+        <SkyArt rumble={rumble} sky={sky} active={!screen} />
         <button className="guide-launch" onClick={ask} aria-haspopup="dialog">
           <img src={spider} alt="" width="30" height="25" />
           Ask Spidey-Guide
@@ -95,7 +100,10 @@ function Skyline({ play, ask }: HeroProps) {
         <button
           className="rooftop"
           aria-label="Send Spider-Man a heart"
-          onClick={() => setHearts((p) => p + 1)}
+          onClick={() => {
+            setHearts((p) => p + 1);
+            earn("heart");
+          }}
         >
           {hearts > 0 && (
             <span key={hearts} className="heart" role="status">
@@ -119,7 +127,10 @@ function Skyline({ play, ask }: HeroProps) {
         <button
           className="moon"
           aria-label="Make a wish on a shooting star"
-          onClick={() => setShower((s) => s + 1)}
+          onClick={() => {
+            setShower((s) => s + 1);
+            if (light === "midnight") earn("night");
+          }}
         />
       </div>
       <div className="starlight" aria-hidden="true">
@@ -154,10 +165,17 @@ function Skyline({ play, ask }: HeroProps) {
   );
 }
 
-export default function Hero({ play, ask }: HeroProps) {
+export default function Hero({ play, ask, rumble }: HeroProps) {
+  const city = useIstanbul();
+  const { screen } = useDiscovery();
   return (
-    <section className="hero" id="home">
-      <Skyline ask={ask} play={play} />
+    <section
+      className="hero"
+      id="home"
+      data-light={city.sky.light}
+      data-weather={city.sky.weather}
+    >
+      <Skyline rumble={rumble} ask={ask} play={play} sky={city.sky} />
       <div className="frame intro">
         <div className="status">
           <i />
@@ -205,7 +223,7 @@ export default function Hero({ play, ask }: HeroProps) {
         </div>
       </div>
       <div className="frame hero-foot">
-        <Clock />
+        <CityClock {...city} />
         <a className="explore" href="#projects" aria-label="Scroll to projects">
           <svg
             width="24"
@@ -223,6 +241,11 @@ export default function Hero({ play, ask }: HeroProps) {
         </a>
         <Socials />
       </div>
+      {screen === "panorama" && (
+        <Panorama preview={city.preview} setPreview={city.setPreview}>
+          <SkyArt sky={city.sky} rumble={rumble} active />
+        </Panorama>
+      )}
     </section>
   );
 }

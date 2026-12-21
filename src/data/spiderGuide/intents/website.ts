@@ -2,6 +2,26 @@ import type { GuideIntent } from "../../../lib/spiderGuide/types";
 
 export const websiteIntents: GuideIntent[] = [
   {
+    id:"roof-tour",
+    category:"website",
+    title:"Take me on a tour",
+    patterns:["Take me on a tour","Tour","What should I try next?","Show me a demo","Continue my tour","Show me around","What should I try?"],
+    keywords:["tour","next","demos","try","around"],
+    answer:"I’ll pick a project based on your interests and the demos you’ve tried.",
+    followUpIntentIds:["rooftop-secrets","pitch-30"],
+    priority:6,
+  },
+  {
+    id:"rooftop-secrets",
+    category:"website",
+    title:"Show me a secret",
+    patterns:["Show me a secret","Secrets","Achievements","Konami code","Where is the HQ?","Any easter eggs?","How do I unlock the ending?","Where are the trophies?"],
+    keywords:["easter","eggs","secrets","konami","achievements","trophies","hq","ending"],
+    answer:"Here’s a lead. The tower plays music, the clock changes the sky, and there’s a door under the city. Look for Archaeologist in the trophy case. Keep this between us.",
+    followUpIntentIds:["roof-tour","how-does-spidey-guide-work"],
+    priority:6,
+  },
+  {
     id: "what-is-spidey-guide",
     category: "website",
     title: "What Spidey-Guide is",

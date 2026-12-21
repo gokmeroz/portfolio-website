@@ -1,3 +1,4 @@
+import { useDiscovery } from "../../lib/discovery";
 import { useRef, useState } from "react";
 import { SCENE_COLORS, SCENE_H, SCENE_W, ditherFill, drawBox, drawLine, type Point } from "./pixelArt";
 import { useScene } from "./useScene";
@@ -32,6 +33,7 @@ type Packet = { path: number[]; leg: number; t: number; event: boolean };
  * miniature.
  */
 export default function SystemSandbox() {
+  const { earn } = useDiscovery();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const downRef = useRef<boolean[]>(NODES.map(() => false));
   const [down, setDown] = useState<boolean[]>(downRef.current);
@@ -133,6 +135,7 @@ export default function SystemSandbox() {
     const nextDown = downRef.current.map((value, index) => (index === i ? !value : value));
     downRef.current = nextDown;
     setDown(nextDown);
+    if(NODES.every((node,i)=>!node.canFail || nextDown[i])) earn("servers");
     repaint();
   };
 

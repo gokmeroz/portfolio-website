@@ -1,3 +1,4 @@
+import { useDiscovery, melody } from "../lib/discovery";
 import { useEffect, useState, type CSSProperties } from "react";
 import { X } from "lucide-react";
 import { useKeys, type Music } from "../lib/useMusic";
@@ -29,10 +30,18 @@ export default function Synth({
   music: Music;
 }) {
   const note = useKeys();
+  const { earned, earn } = useDiscovery();
+  const [phrase, setPhrase] = useState("");
+  let matched = melody.length;
+  while (matched > 0 && !phrase.endsWith(melody.slice(0, matched))) matched--;
+  const mastered = earned.includes("music");
   const [hits, setHits] = useState(() => keys.map(() => 0));
 
   function strike(index: number) {
     note(index);
+    const next = (phrase + keys[index]).slice(-melody.length);
+    setPhrase(next);
+    if (next === melody) earn("music");
     setHits((prev) =>
       prev.map((count, i) => (i === index ? count + 1 : count)),
     );
@@ -63,6 +72,16 @@ export default function Synth({
           <p>
             Tap the keys or use your keyboard. Turn sound on for a backing
             track.
+          </p>
+          <p className="melody">
+            {mastered ? "♫ Maestro" : "Hidden melody"}
+            <span aria-label={melody.split("").join(" ")}>
+              {melody.split("").map((key, i) => (
+                <b key={i} className={mastered || i < matched ? "played" : ""}>
+                  {key}
+                </b>
+              ))}
+            </span>
           </p>
         </div>
         <div className="bursts" aria-hidden="true">

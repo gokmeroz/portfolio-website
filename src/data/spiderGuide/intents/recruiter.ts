@@ -2,6 +2,25 @@ import type { GuideIntent } from "../../../lib/spiderGuide/types";
 
 export const recruiterIntents: GuideIntent[] = [
   {
+    id: "pitch-30",
+    category: "recruiter",
+    title: "Convince me to hire Mert in 30 seconds",
+    patterns: [
+      "Convince me to hire Mert in 30 seconds",
+      "Convince me to hire Mert",
+      "Give me the 30 second pitch",
+      "30 second pitch",
+      "Pitch Mert",
+      "Why hire Mert?",
+    ],
+    keywords: ["convince", "hire", "pitch", "30", "seconds"],
+    answer:
+      "Give Mert a constraint and watch what he builds. At Halkbank he wrote attendance logic for a system serving over 10,000 employees. He built and shipped Nummoria solo. Then he got a PSP with 64 MiB of RAM to generate stories offline. My favorite bit? You can run that same C decoder right here.",
+    followUpIntentIds: ["halkbank-overview","roof-tour","which-roles-suit-him"],
+    priority: 9,
+    recruiterRelevant: true,
+  },
+  {
     id: "why-interview-him",
     category: "recruiter",
     title: "Why interview him",

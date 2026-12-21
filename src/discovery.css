@@ -1,0 +1,189 @@
+.cup {
+  position: relative;
+  flex: none;
+  color: var(--color-accent);
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid #ffffff54;
+  background: #0c0a38a1;
+}
+.cup:hover {
+  border-color: currentColor;
+  background: #251f41;
+}
+.cup span {
+  position: absolute;
+  right: -6px;
+  top: -6px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 16px;
+  min-width: 16px;
+  text-align: center;
+  color: #0e0e27;
+  background: #ffca66;
+  border-radius: 6px;
+  box-shadow: 0 0 0 2px #14122e;
+}
+.unlocked {
+  position: fixed;
+  inset: auto 0 max(22px, 4vh);
+  margin: auto;
+  width: fit-content;
+  max-width: 95vw;
+  padding: 12px 20px;
+  background: #12102cf5;
+  color: #ffca66;
+  box-shadow:
+    0 8px 28px #050617ad,
+    inset 0 0 0 1px #cc8a49;
+  border: none;
+  border-radius: 9px;
+  pointer-events: none;
+  z-index: 150;
+  animation: earned 0.3s steps(7) both;
+}
+.unlocked:popover-open {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.unlocked svg {
+  width: 32px;
+  height: auto;
+}
+.unlocked small {
+  display: block;
+  font:
+    11px/1.5 ui-monospace,
+    monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.unlocked strong {
+  display: block;
+  font: 28px/1 var(--font-title);
+  color: #fff5dc;
+}
+@keyframes earned {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+}
+.instrument .melody {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid #ffffff50;
+  border-radius: 6px;
+  padding: 9px 14px;
+  width: fit-content;
+  background: #0b0b2aca;
+  font-size: 14px;
+}
+.melody span {
+  font-family: ui-monospace, monospace;
+}
+@media (min-width: 861px) and (max-width: 1240px) {
+  .controls {
+    gap: 10px;
+  }
+  .guide-shortcut span {
+    display: none;
+  }
+  .guide-shortcut {
+    padding-inline: 0;
+  }
+  .mast nav {
+    gap: clamp(15px, 1.95vw, 24px);
+  }
+}
+@media (min-width: 861px) and (max-width: 1000px) {
+  .brand {
+    font-size: 31px;
+    gap: 8px;
+  }
+  .brand img {
+    width: 34px;
+  }
+  .controls:has(.guide-shortcut) .sound {
+    min-width: 40px;
+    padding-inline: 8px;
+    font-size: 0;
+    gap: 0;
+  }
+}
+@media (max-width: 860px) {
+  .cup {
+    height: 36px;
+    width: 36px;
+  }
+  .controls {
+    gap: 10px;
+  }
+  .cup svg {
+    width: 19px;
+  }
+  .cup span {
+    font-size: 10px;
+    min-width: 14px;
+    line-height: 14px;
+  }
+}
+@media (max-width: 490px) {
+  .controls:has(.guide-shortcut) .sound {
+    font-size: 0;
+    min-width: 36px;
+    gap: 0;
+    padding: 8px;
+  }
+}
+@media (max-width: 400px) {
+  .controls .sound {
+    min-width: 36px;
+    font-size: 0;
+    gap: 0;
+    padding: 8px;
+  }
+  .controls,
+  .controls:has(.guide-shortcut) {
+    gap: 7px;
+  }
+}
+@media (max-width: 344px) {
+  .controls:has(.guide-shortcut) {
+    gap: 4px;
+  }
+  .controls:has(.guide-shortcut) .cup {
+    border-color: transparent;
+    background: transparent;
+  }
+  .brand {
+    font-size: 23px;
+    gap: 4px;
+  }
+}
+@media (max-height: 540px) {
+  .instrument .melody {
+    margin-top: 5px;
+    padding: 5px 9px;
+    font-size: 13px;
+  }
+}
+.melody span {
+  display: flex;
+  gap: 6px;
+}
+.melody b {
+  color: #ffdf99;
+  font-weight: 500;
+  border-bottom: 2px solid #ffc67542;
+}
+.melody .played {
+  color: #84ffcc;
+  border-color: currentColor;
+}

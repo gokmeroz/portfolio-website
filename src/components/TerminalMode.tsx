@@ -1,4 +1,5 @@
 import { RESUME_URL } from "../data/profile";
+import { code, useDiscovery } from "../lib/discovery";
 import Modal from "./Modal";
 import { Terminal } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -90,18 +91,12 @@ const INTRO_LINES = [
   "Type 'help' to see available commands.",
 ];
 
-const KONAMI_SEQUENCE = [
-  "arrowup",
-  "arrowup",
-  "arrowdown",
-  "arrowdown",
-  "arrowleft",
-  "arrowright",
-  "arrowleft",
-  "arrowright",
-  "b",
-  "a",
-];
+const arrows: Record<string, string> = {
+  ArrowUp: "↑",
+  ArrowDown: "↓",
+  ArrowLeft: "←",
+  ArrowRight: "→",
+};
 
 const CLEAR_SENTINEL = "__CLEAR__";
 const EXIT_SENTINEL = "__EXIT__";
@@ -155,7 +150,8 @@ function isTypingInField() {
 }
 
 export default function TerminalMode() {
-  const [open, setOpen] = useState(false);
+  const { screen, open: show, close: dismiss } = useDiscovery();
+  const open = screen === "terminal";
   const [lines, setLines] = useState<Line[]>([]);
   const [value, setValue] = useState("");
   const [historyIdx, setHistoryIdx] = useState<number | null>(null);
@@ -172,7 +168,16 @@ export default function TerminalMode() {
   // Global triggers: `~` (when not typing elsewhere) or the Konami code.
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (open || document.querySelector("dialog[open]")) return;
+      if (
+        open ||
+        e.repeat ||
+        e.ctrlKey ||
+        e.metaKey ||
+        e.altKey ||
+        isTypingInField() ||
+        document.querySelector("dialog[open]")
+      )
+        return;
 
       // `code` is the physical key position (layout-independent), so this
       // still works on non-US layouts where `~` may need a modifier or
@@ -181,25 +186,22 @@ export default function TerminalMode() {
       // usual backtick position, which reports as "IntlBackslash".
       const isTildeKey =
         e.key === "~" || e.code === "Backquote" || e.code === "IntlBackslash";
-      if (isTildeKey && !isTypingInField()) {
-        setOpen(true);
+      if (isTildeKey) {
+        show("terminal");
         return;
       }
 
-      const key = e.key.toLowerCase();
-      const buf = [...konamiBuffer.current, key].slice(-KONAMI_SEQUENCE.length);
+      const key = arrows[e.key] ?? e.key.toUpperCase();
+      const buf = [...konamiBuffer.current, key].slice(-code.length);
       konamiBuffer.current = buf;
-      if (
-        buf.length === KONAMI_SEQUENCE.length &&
-        buf.every((k, i) => k === KONAMI_SEQUENCE[i])
-      ) {
-        setOpen(true);
+      if (buf.join("") === code.join("")) {
+        show("hq");
         konamiBuffer.current = [];
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open]);
+  }, [open, show]);
 
   useEffect(() => {
     if (!open) return;
@@ -210,7 +212,7 @@ export default function TerminalMode() {
   }, [open]);
 
   function close() {
-    setOpen(false);
+    dismiss();
     setGameOpen(false);
     setValue("");
   }
@@ -231,7 +233,7 @@ export default function TerminalMode() {
 
     if (result[0] === EXIT_SENTINEL) {
       setLines((prev) => [...prev, echo]);
-      window.setTimeout(close, 120);
+      close();
       return;
     }
     if (result[0] === CLEAR_SENTINEL) {
@@ -286,8 +288,7 @@ export default function TerminalMode() {
 
   return (
     <>
-      {" "}
-      <button onClick={() => setOpen(true)}>
+      <button onClick={() => show("terminal")}>
         <Terminal />
         <span>
           <strong>Terminal</strong>Type help for commands or play for a game.
