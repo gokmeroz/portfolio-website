@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { useMusic } from "./lib/useMusic";
 import { Discovery, useDiscoveryState } from "./lib/discovery";
+import SecretCode from "./components/SecretCode";
 import { Unlock } from "./components/Trophy";
 import Synth from "./components/Synth";
 import Nav from "./components/Nav";
@@ -55,6 +56,7 @@ export default function App() {
           screen === "logs") && <Secrets />}
       </Suspense>
       {screen === "synth" && <Synth music={music} onClose={close} />}
+      {!screen && <SecretCode />}
       <Unlock />
     </Discovery.Provider>
   );

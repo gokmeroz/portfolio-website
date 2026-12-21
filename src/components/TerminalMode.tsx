@@ -1,5 +1,6 @@
 import { RESUME_URL } from "../data/profile";
-import { code, useDiscovery } from "../lib/discovery";
+import { useDiscovery } from "../lib/discovery";
+import { isEntranceCode } from "../lib/konami";
 import Modal from "./Modal";
 import { Terminal } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -91,13 +92,6 @@ const INTRO_LINES = [
   "Type 'help' to see available commands.",
 ];
 
-const arrows: Record<string, string> = {
-  ArrowUp: "↑",
-  ArrowDown: "↓",
-  ArrowLeft: "←",
-  ArrowRight: "→",
-};
-
 const CLEAR_SENTINEL = "__CLEAR__";
 const EXIT_SENTINEL = "__EXIT__";
 const PLAY_SENTINEL = "__PLAY__";
@@ -158,14 +152,13 @@ export default function TerminalMode() {
   const [gameOpen, setGameOpen] = useState(false);
   const cmdHistoryRef = useRef<string[]>([]);
   const inputRef = useRef<HTMLInputElement | null>(null);
-  const konamiBuffer = useRef<string[]>([]);
 
   const output = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (output.current) output.current.scrollTop = output.current.scrollHeight;
   }, [lines]);
 
-  // Global triggers: `~` (when not typing elsewhere) or the Konami code.
+  // Toggle the terminal from the main page.
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (
@@ -187,16 +180,9 @@ export default function TerminalMode() {
       const isTildeKey =
         e.key === "~" || e.code === "Backquote" || e.code === "IntlBackslash";
       if (isTildeKey) {
+        // The new input can receive the opening keystroke after taking focus.
+        e.preventDefault();
         show("terminal");
-        return;
-      }
-
-      const key = arrows[e.key] ?? e.key.toUpperCase();
-      const buf = [...konamiBuffer.current, key].slice(-code.length);
-      konamiBuffer.current = buf;
-      if (buf.join("") === code.join("")) {
-        show("hq");
-        konamiBuffer.current = [];
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -222,6 +208,10 @@ export default function TerminalMode() {
     const cmd = value;
     setValue("");
     setHistoryIdx(null);
+    if (isEntranceCode(cmd)) {
+      show("hq");
+      return;
+    }
     if (cmd.trim()) cmdHistoryRef.current.push(cmd);
 
     const echo: Line = {

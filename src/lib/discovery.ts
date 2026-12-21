@@ -41,7 +41,6 @@ export const badges = {
 export type Badge = keyof typeof badges;
 export const badgeIds = Object.keys(badges) as Badge[];
 export const melody = "ADGHGDA";
-export const code = ["↑", "↑", "↓", "↓", "←", "→", "←", "→", "B", "A"];
 type Screen =
   | Project["id"]
   | "guide"

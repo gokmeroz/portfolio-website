@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   ArrowRight,
   Check,
@@ -19,7 +19,6 @@ import {
 import {
   badgeIds,
   badges,
-  code,
   demoIds,
   projectNames,
   melody,
@@ -27,6 +26,7 @@ import {
   type Badge,
 } from "../lib/discovery";
 import Modal from "./Modal";
+import SecretCode from "./SecretCode";
 import SystemSandbox from "./pixelScenes/SystemSandbox";
 import room from "../assets/cistern.webp";
 import dawn from "../assets/first-ferry.webp";
@@ -84,6 +84,7 @@ function Awards() {
     <Modal label="Achievements" className="secrets awards" onClose={close}>
       <section>
         <Bar title="Achievements" />
+        <SecretCode />
         <div className="award-body">
           <div className="award-total">
             <Trophy size={18} />
@@ -153,41 +154,8 @@ function Awards() {
   );
 }
 
-const padKeys: Record<string, string> = {
-  ArrowUp: "↑",
-  ArrowLeft: "←",
-  ArrowDown: "↓",
-  ArrowRight: "→",
-  b: "B",
-  a: "A",
-};
 function Gate() {
-  const { open, close } = useDiscovery();
-  const [position, setPosition] = useState(0);
-  const [wrong, setWrong] = useState(false);
-  function enter(key: string) {
-    if (key !== code[position]) {
-      setPosition(0);
-      setWrong(true);
-    } else if (position === code.length - 1) {
-      open("hq");
-    } else {
-      setPosition(position + 1);
-      setWrong(false);
-    }
-  }
-  useEffect(() => {
-    function down(e: KeyboardEvent) {
-      if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
-      const key = padKeys[e.key] ?? padKeys[e.key.toLowerCase()];
-      if (key) {
-        e.preventDefault();
-        enter(key);
-      }
-    }
-    window.addEventListener("keydown", down);
-    return () => window.removeEventListener("keydown", down);
-  });
+  const { close } = useDiscovery();
   return (
     <Modal label="Secret entrance" className="secrets gate" onClose={close}>
       <section>
@@ -195,34 +163,7 @@ function Gate() {
         <div className="gate-body">
           <Vault size={45} />
           <p>Something’s humming below the street.</p>
-          <p
-            className="code-hint"
-            aria-label="Up, up, down, down, left, right, left, right, B, A"
-          >
-            {code.map((c, i) => (
-              <span key={i} className={i < position ? "entered" : ""}>
-                {c}
-              </span>
-            ))}
-          </p>
-          <div className="gate-keys">
-            {Object.entries(padKeys).map(([key, c]) => (
-              <button
-                key={key}
-                aria-label={key.startsWith("Arrow") ? key.slice(5) : c}
-                onClick={() => enter(c)}
-              >
-                {c}
-              </button>
-            ))}
-          </div>
-          <p role="status">
-            {wrong
-              ? "The lock reset. Start with ↑ twice."
-              : position
-                ? `${position} of 10 · Keep going`
-                : "Enter the sequence above by tapping or typing."}
-          </p>
+          <SecretCode keypad />
         </div>
       </section>
     </Modal>

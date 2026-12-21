@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useDiscovery } from "../../lib/discovery";
+import { isEntranceCode } from "../../lib/konami";
 import { ALL_INTENTS, type GuideVisitorPersona } from "../../data/spiderGuide";
 import {
   advanceContext,
@@ -45,6 +47,7 @@ export default function SpiderGuide({
   open: boolean;
   onClose: () => void;
 }) {
+  const { open: show } = useDiscovery();
   const [context, setContext] = useState<GuideSessionContext>(() =>
     loadGuideContext(),
   );
@@ -147,6 +150,11 @@ export default function SpiderGuide({
     setInputValue("");
     setSuggestionsOpen(false);
     setActiveSuggestionIndex(-1);
+
+    if (isEntranceCode(trimmed)) {
+      show("hq");
+      return;
+    }
 
     if (RESET_PHRASES.has(trimmed.toLowerCase())) {
       handleReset();
