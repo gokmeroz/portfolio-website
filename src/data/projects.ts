@@ -1,7 +1,7 @@
 // Project content for the Projects section. Shared with the hero's arcade
 // cabinet, which shows the same explanations on its screen.
-import { Bot, Eye, Palette, Plane, type LucideIcon } from "lucide-react";
-import { activities, type Activity } from "./activities";
+import { Bot, Eye, Gamepad2, Palette, Plane, type LucideIcon } from "lucide-react";
+import { activityHistory, type Activity } from "./activities";
 import nummoriaLogo from "../assets/logos/nummoria.webp";
 import hftBtcLogo from "../assets/logos/hft-btc.webp";
 import nummoriaTrailer from "../assets/videos/brag-nummoria.mp4";
@@ -40,14 +40,13 @@ export type Project = {
   };
 };
 
-// ReproBot and ComArtist also appear in Recent Activity; their project cards
-// reuse that text so the two never drift apart.
+// Keep project cards available after they leave Recent Activity.
 function fromActivity(
   id: Activity["id"],
   icon: LucideIcon,
   trailer?: Project["trailer"]
 ): Project {
-  const activity = activities.find((entry) => entry.id === id);
+  const activity = activityHistory.find((entry) => entry.id === id);
   if (!activity) throw new Error(`Unknown activity: ${id}`);
   const isCode = activity.link?.startsWith("https://github.com/");
   return {
@@ -70,6 +69,7 @@ function fromActivity(
 
 // Newest first
 export const projects: Project[] = [
+  fromActivity("manti", Gamepad2),
   fromActivity("comartist", Palette, {
     src: comartistDemo,
     poster: comartistDemoPoster,

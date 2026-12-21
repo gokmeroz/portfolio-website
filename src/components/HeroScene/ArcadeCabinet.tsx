@@ -33,6 +33,25 @@ type Art = (ctx: CanvasRenderingContext2D, cx: number, cy: number) => void;
 // Short title-card name, tagline and pixel emblem per entry. Everything
 // else shown on screen comes straight from the project / activity data.
 const CARDS: Record<Project["id"] | Activity["id"], { name: string; line: string; art: Art }> = {
+  manti: {
+    name: "Mantı",
+    line: "Offline Text Generation on a PSP",
+    art: (ctx, cx, cy) => {
+      drawBox(ctx, cx - 38, cy - 16, 76, 32, SCENE_COLORS.paper);
+      drawBox(ctx, cx - 21, cy - 13, 42, 26, SCENE_COLORS.ink);
+      ctx.fillStyle = SCENE_COLORS.windowCool;
+      ctx.fillRect(cx - 16, cy - 7, 30, 3);
+      ctx.fillRect(cx - 16, cy - 1, 22, 3);
+      ctx.fillRect(cx - 16, cy + 5, 5, 3);
+      ctx.fillStyle = SCENE_COLORS.ink;
+      ctx.fillRect(cx - 35, cy - 2, 12, 4);
+      ctx.fillRect(cx - 31, cy - 6, 4, 12);
+      ctx.fillStyle = SCENE_COLORS.red;
+      disc(ctx, cx + 27, cy + 3, 3);
+      ctx.fillStyle = SCENE_COLORS.gold;
+      disc(ctx, cx + 33, cy - 3, 3);
+    },
+  },
   nummoria: {
     name: "Nummoria",
     line: "AI-Powered Personal Finance System",

@@ -101,7 +101,7 @@ export default function RecentActivity() {
       <SectionHeader
         eyebrow="Research Log"
         title="Recent Activity"
-        description="Current research and collaborative engineering work beyond my shipped products."
+        description="What I’m building and testing right now."
       />
 
       <div className="space-y-10">

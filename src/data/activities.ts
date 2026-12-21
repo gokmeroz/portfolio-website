@@ -1,7 +1,7 @@
 // Recent Activity content. Shared with the hero's arcade cabinet, which
 // shows the short `explain` text on its screen.
 export type Activity = {
-  id: "reprobot" | "comartist";
+  id: "manti" | "reprobot" | "comartist";
   title: string;
   org: string;
   role: string;
@@ -21,7 +21,35 @@ export type Activity = {
   linkLabel?: string;
 };
 
-export const activities: Activity[] = [
+export const activityHistory: Activity[] = [
+  {
+    id: "manti",
+    title: "Mantı — Offline Text Generation on a PSP",
+    org: "Independent Project",
+    role: "Developer",
+    period: "Dec 2026 — Present",
+    status: "ongoing",
+    description:
+      "I built a portable C runtime that generates text entirely offline on a Sony PSP-3006. The handheld has just 64 MiB of RAM. Once the model is on the Memory Stick, the PSP does all the computation itself.",
+    highlights: [
+      "Tested an external TinyStories model on a physical PSP and checked the output against a desktop reference.",
+      "All 2,048 prompt scores fell within tolerance. The PSP and desktop generated identical token sequences in all three greedy decoding trials.",
+      "Next up is training the first Mantı model from scratch, targeting about 16 million parameters.",
+    ],
+    tags: ["C", "Python", "PSPSDK", "MIPS", "TinyStories", "Offline Inference"],
+    explain: {
+      normal:
+        "Mantı turns a Sony PSP into an offline story generator. The model runs on the handheld with just 64 MiB of RAM.",
+      technical:
+        "A portable C decoder loads an external FP32 TinyStories checkpoint. I checked it against Python on desktop, then compared the PSP output with the desktop results.",
+      progress: [
+        "The physical PSP matched the desktop token for token in three greedy decoding trials.",
+        "Training the first Mantı model from scratch is next.",
+      ],
+    },
+    link: "https://github.com/gokmeroz/manti",
+    linkLabel: "View on GitHub",
+  },
   {
     id: "comartist",
     title: "ComArtist — Agentic AI Comic Production",
@@ -99,3 +127,5 @@ export const activities: Activity[] = [
     linkLabel: "View inzva AI Projects",
   },
 ];
+
+export const activities = activityHistory.filter((entry) => entry.id === "manti");

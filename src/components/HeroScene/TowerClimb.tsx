@@ -20,7 +20,7 @@ const FLOORS = [
   { year: "2023", label: "ComPro", href: "#exp-compro" },
   { year: "2023", label: "Eyehub", href: "#exp-eyehub" },
   { year: "2025", label: "Halkbank", href: "#exp-halkbank" },
-  { year: "2026", label: "ReproBot", href: "#activity-reprobot" },
+  { year: "2026", label: "Mantı", href: "#activity-manti" },
 ];
 
 const FLOOR_H = 28;

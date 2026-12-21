@@ -145,7 +145,7 @@ export const overviewIntents: GuideIntent[] = [
     ],
     keywords: ["examine", "start", "look", "first", "explore"],
     answer:
-      "For engineering depth, start with Nummoria's architecture. For production credibility, look at the Halkbank internship. For where he's headed next, look at ReproBot and ComArtist in Recent Activity. Tell me which of those interests you and I'll take you straight there.",
+      "For engineering depth, start with Nummoria's architecture. For production credibility, look at the Halkbank internship. For where he's headed next, look at Mantı in Recent Activity. Tell me which of those interests you and I'll take you straight there.",
     actions: [{ type: "navigate", target: "projects" }],
     followUpIntentIds: ["strongest-backend-project", "halkbank-overview", "reprobot-overview"],
     priority: 7,

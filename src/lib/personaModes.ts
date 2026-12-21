@@ -144,7 +144,7 @@ export const MODES: Record<PersonaMode, ModeConfig> = {
     },
     sectionHints: {
       projects: "Why/how/what breakdowns, real repos, real stacks.",
-      research: "Multi-agent AI work: ReproBot (done) and ComArtist (in progress).",
+      research: "Mantı runs a language model offline on a Sony PSP.",
     },
   },
   explorer: {

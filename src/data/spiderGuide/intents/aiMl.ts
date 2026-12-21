@@ -2,6 +2,19 @@ import type { GuideIntent } from "../../../lib/spiderGuide/types";
 
 export const aiMlIntents: GuideIntent[] = [
   {
+    id: "manti-overview",
+    category: "ai-ml",
+    topic: "manti",
+    title: "Mantı on PSP",
+    patterns: ["What is Mantı?", "Tell me about Manti.", "What is his latest project?", "What is his AI research project?"],
+    keywords: ["manti", "mantı", "psp", "offline", "latest"],
+    answer:
+      "Mantı is his latest project. He built a portable C runtime that generated text offline on a physical Sony PSP-3006 using a TinyStories model. The PSP matched the desktop output token for token in three trials. He plans to train his own model next.",
+    actions: [{ type: "highlight", target: "activity-manti" }],
+    priority: 8,
+    recruiterRelevant: true,
+  },
+  {
     id: "reprobot-overview",
     category: "ai-ml",
     topic: "reprobot",
@@ -10,12 +23,11 @@ export const aiMlIntents: GuideIntent[] = [
       "What is ReproBot?",
       "Tell me about ReproBot.",
       "What is he doing at inzva?",
-      "What is his AI research project?",
     ],
     keywords: ["reprobot", "inzva", "ai", "research", "project"],
     answer:
       "ReproBot is a completed project from inzva AI Projects #10 — a multi-agent AI pipeline that turns machine learning research papers into executable replication workflows. It extracts experimental details, generates code, runs experiments safely, and compares reproduced results against the paper's published claims. He was an AI Project Contributor from June to October 2026; the team demoed it live at the program showcase and placed 2nd of 7 teams.",
-    actions: [{ type: "navigate", target: "recent-activity" }],
+    actions: [{ type: "highlight", target: "project-reprobot" }],
     followUpIntentIds: ["reprobot-agents", "reprobot-tech-stack", "reprobot-status"],
     priority: 8,
     recruiterRelevant: true,
@@ -36,7 +48,7 @@ export const aiMlIntents: GuideIntent[] = [
     requiredKeywords: ["reprobot"],
     answer:
       "Five roles: the Reader Agent extracts methods, datasets, metrics, claims, figures, tables, and hyperparameters from research PDFs using document-parsing and vision-language tooling. The Coder and Runner Agents generate PyTorch and Hugging Face experiment scripts and execute them inside Docker, capturing metrics, logs, and error traces. The Critic and Orchestrator compare reproduced results with the paper's claims and coordinate targeted code revisions through an iterative feedback loop.",
-    actions: [{ type: "highlight", target: "activity-reprobot" }],
+    actions: [{ type: "highlight", target: "project-reprobot" }],
     followUpIntentIds: ["reprobot-tech-stack", "reprobot-evaluation-plan", "reprobot-status"],
     priority: 7,
     recruiterRelevant: true,
@@ -104,7 +116,7 @@ export const aiMlIntents: GuideIntent[] = [
     keywords: ["comartist", "comic", "hackathon", "meta", "current", "now"],
     answer:
       "ComArtist is his current focus — an agentic AI comic-production system he's building for the Meta Global AI Developer Hackathon (Indie developer track, Oct 26 – Nov 4, 2026). Story Architect, Script Writer, and Visual Director agents plan a chapter from a short story idea, an image model draws the panels, and a Critic checks them against the script so characters and continuity stay consistent. It's in progress — the agents and panel generation are being built during the hackathon.",
-    actions: [{ type: "highlight", target: "activity-comartist" }],
+    actions: [{ type: "highlight", target: "project-comartist" }],
     followUpIntentIds: ["comartist-models", "reprobot-status", "ai-ml-direction"],
     priority: 8,
     recruiterRelevant: true,
