@@ -1,6 +1,6 @@
 // Project content for the Projects section. Shared with the hero's arcade
 // cabinet, which shows the same explanations on its screen.
-import { Bot, Eye, Gamepad2, Palette, Plane, type LucideIcon } from "lucide-react";
+import { Bot, Eye, Palette, Plane, type LucideIcon } from "lucide-react";
 import { activityHistory, type Activity } from "./activities";
 import nummoriaLogo from "../assets/logos/nummoria.webp";
 import hftBtcLogo from "../assets/logos/hft-btc.webp";
@@ -15,6 +15,7 @@ export type Project = {
   id: "nummoria" | "jobpilot" | "hft-btc" | "eyehub" | Activity["id"];
   title: string;
   logoSrc?: string;
+  emoji?: string;
   icon?: LucideIcon;
   description: string;
   highlights: string[];
@@ -43,7 +44,7 @@ export type Project = {
 // Keep project cards available after they leave Recent Activity.
 function fromActivity(
   id: Activity["id"],
-  icon: LucideIcon,
+  icon: LucideIcon | string,
   trailer?: Project["trailer"]
 ): Project {
   const activity = activityHistory.find((entry) => entry.id === id);
@@ -52,7 +53,7 @@ function fromActivity(
   return {
     id,
     title: activity.title,
-    icon,
+    ...(typeof icon === "string" ? { emoji: icon } : { icon }),
     description: activity.description,
     highlights: activity.highlights ?? [],
     techs: activity.tags,
@@ -69,7 +70,7 @@ function fromActivity(
 
 // Newest first
 export const projects: Project[] = [
-  fromActivity("manti", Gamepad2),
+  fromActivity("manti", "🥟"),
   fromActivity("comartist", Palette, {
     src: comartistDemo,
     poster: comartistDemoPoster,

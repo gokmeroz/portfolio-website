@@ -181,7 +181,11 @@ function ProjectCard({
       <div className={`panel-bar !flex-nowrap !justify-start !gap-4 ${style.bar}`}>
         {/* Logo */}
         <div className="flex h-12 w-12 shrink-0 items-center justify-center border-2 border-[var(--color-border)] bg-[var(--color-surface)] p-1.5">
-          {Icon ? (
+          {project.emoji ? (
+            <span aria-hidden="true" className="text-3xl leading-none">
+              {project.emoji}
+            </span>
+          ) : Icon ? (
             <Icon
               className="h-6 w-6 text-[var(--color-ink)]"
               strokeWidth={2}
