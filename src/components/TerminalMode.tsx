@@ -1,3 +1,6 @@
+import { RESUME_URL } from "../data/profile";
+import Modal from "./Modal";
+import { Terminal } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import SwingGame from "./pixelScenes/SwingGame";
 
@@ -32,6 +35,10 @@ const LS_LINES = [
 ];
 
 const PROJECTS_LINES = [
+  "manti/      Offline language model for PSP — C, Python",
+  "comartist/  AI comic production — Python",
+  "reprobot/   ML paper replication — Python, Docker",
+  "eyehub/     Dyslexia research backend — Node, AWS",
   "nummoria/   AI-powered personal finance system — React, Node, MongoDB",
   "jobpilot/   Autopilot for job applications — Python, Playwright, Claude API",
   "hft-btc/    High-frequency trading capstone — Python, React, Binance API",
@@ -108,13 +115,15 @@ function runCommand(raw: string): string[] {
   if (lower === "help") return HELP_LINES;
   if (lower === "whoami") return WHOAMI_LINES;
   if (lower === "ls" || lower === "ls -la") return LS_LINES;
-  if (lower === "ls projects" || lower === "cat projects") return PROJECTS_LINES;
+  if (lower === "ls projects" || lower === "cat projects")
+    return PROJECTS_LINES;
   if (lower === "ls skills" || lower === "cat skills") return SKILLS_LINES;
   if (lower === "cat about.txt" || lower === "cat about") return ABOUT_LINES;
-  if (lower === "cat experience.log" || lower === "ls experience") return EXPERIENCE_LINES;
+  if (lower === "cat experience.log" || lower === "ls experience")
+    return EXPERIENCE_LINES;
   if (lower === "cat resume.txt" || lower === "cat resume") return RESUME_LINES;
   if (lower === "open resume" || lower === "./resume") {
-    window.open("/resume/Goktug-Mert-Ozdogan-Resume.pdf", "_blank", "noopener,noreferrer");
+    window.open(RESUME_URL, "_blank", "noopener,noreferrer");
     return ["Opening resume.pdf in a new tab..."];
   }
   if (
@@ -138,7 +147,11 @@ function isTypingInField() {
   const el = document.activeElement;
   if (!el) return false;
   const tag = el.tagName;
-  return tag === "INPUT" || tag === "TEXTAREA" || (el as HTMLElement).isContentEditable;
+  return (
+    tag === "INPUT" ||
+    tag === "TEXTAREA" ||
+    (el as HTMLElement).isContentEditable
+  );
 }
 
 export default function TerminalMode() {
@@ -150,12 +163,16 @@ export default function TerminalMode() {
   const cmdHistoryRef = useRef<string[]>([]);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const konamiBuffer = useRef<string[]>([]);
-  const triggerRef = useRef<Element | null>(null);
+
+  const output = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (output.current) output.current.scrollTop = output.current.scrollHeight;
+  }, [lines]);
 
   // Global triggers: `~` (when not typing elsewhere) or the Konami code.
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (open) return;
+      if (open || document.querySelector("dialog[open]")) return;
 
       // `code` is the physical key position (layout-independent), so this
       // still works on non-US layouts where `~` may need a modifier or
@@ -165,7 +182,6 @@ export default function TerminalMode() {
       const isTildeKey =
         e.key === "~" || e.code === "Backquote" || e.code === "IntlBackslash";
       if (isTildeKey && !isTypingInField()) {
-        triggerRef.current = document.activeElement;
         setOpen(true);
         return;
       }
@@ -173,8 +189,10 @@ export default function TerminalMode() {
       const key = e.key.toLowerCase();
       const buf = [...konamiBuffer.current, key].slice(-KONAMI_SEQUENCE.length);
       konamiBuffer.current = buf;
-      if (buf.length === KONAMI_SEQUENCE.length && buf.every((k, i) => k === KONAMI_SEQUENCE[i])) {
-        triggerRef.current = document.activeElement;
+      if (
+        buf.length === KONAMI_SEQUENCE.length &&
+        buf.every((k, i) => k === KONAMI_SEQUENCE[i])
+      ) {
         setOpen(true);
         konamiBuffer.current = [];
       }
@@ -185,20 +203,16 @@ export default function TerminalMode() {
 
   useEffect(() => {
     if (!open) return;
-    setLines(INTRO_LINES.map((text) => ({ id: nextId(), text, kind: "output" })));
-    window.setTimeout(() => inputRef.current?.focus(), 30);
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") close();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    setLines(
+      INTRO_LINES.map((text) => ({ id: nextId(), text, kind: "output" })),
+    );
+    inputRef.current?.focus();
   }, [open]);
 
   function close() {
     setOpen(false);
     setGameOpen(false);
-    if (triggerRef.current instanceof HTMLElement) triggerRef.current.focus();
+    setValue("");
   }
 
   function submit(e: React.FormEvent) {
@@ -208,7 +222,11 @@ export default function TerminalMode() {
     setHistoryIdx(null);
     if (cmd.trim()) cmdHistoryRef.current.push(cmd);
 
-    const echo: Line = { id: nextId(), text: `guest@gokmeroz:~$ ${cmd}`, kind: "input" };
+    const echo: Line = {
+      id: nextId(),
+      text: `guest@gokmeroz:~$ ${cmd}`,
+      kind: "input",
+    };
     const result = runCommand(cmd);
 
     if (result[0] === EXIT_SENTINEL) {
@@ -225,7 +243,11 @@ export default function TerminalMode() {
       setLines((prev) => [
         ...prev,
         echo,
-        { id: nextId(), text: "Loading thwip_run... press Start, then hold Space to swing.", kind: "output" },
+        {
+          id: nextId(),
+          text: "Loading thwip_run... press Start, then hold Space to swing.",
+          kind: "output",
+        },
       ]);
       return;
     }
@@ -244,7 +266,8 @@ export default function TerminalMode() {
     if (e.key === "ArrowUp") {
       e.preventDefault();
       if (history.length === 0) return;
-      const nextIdx = historyIdx === null ? history.length - 1 : Math.max(0, historyIdx - 1);
+      const nextIdx =
+        historyIdx === null ? history.length - 1 : Math.max(0, historyIdx - 1);
       setHistoryIdx(nextIdx);
       setValue(history[nextIdx]);
     } else if (e.key === "ArrowDown") {
@@ -261,55 +284,73 @@ export default function TerminalMode() {
     }
   }
 
-  if (!open) return null;
-
   return (
-    <div className="terminal-mode" role="dialog" aria-modal="true" aria-label="Terminal mode">
-      <div className="terminal-mode__bar">
-        <span>guest@gokmeroz: ~</span>
-        <button
-          type="button"
-          className="terminal-mode__close"
-          onClick={close}
-          aria-label="Close terminal mode"
-        >
-          &#10005;
-        </button>
-      </div>
+    <>
+      {" "}
+      <button onClick={() => setOpen(true)}>
+        <Terminal />
+        <span>
+          <strong>Terminal</strong>Type help for commands or play for a game.
+        </span>
+      </button>
+      {open && (
+        <Modal className="terminal" label="Terminal mode" onClose={close}>
+          <div className="terminal-mode">
+            <div className="terminal-mode__bar">
+              <span>guest@gokmeroz: ~</span>
+              <button
+                type="button"
+                className="terminal-mode__close"
+                onClick={close}
+                aria-label="Close terminal mode"
+              >
+                &#10005;
+              </button>
+            </div>
 
-      <div className="terminal-mode__output">
-        {lines.map((l) => (
-          <p key={l.id} className={`terminal-mode__line terminal-mode__line--${l.kind}`}>
-            {l.text}
-          </p>
-        ))}
-      </div>
+            <div ref={output} className="terminal-mode__output" role="log">
+              {lines.map((l) => (
+                <p
+                  key={l.id}
+                  className={`terminal-mode__line terminal-mode__line--${l.kind}`}
+                >
+                  {l.text}
+                </p>
+              ))}
+            </div>
 
-      {gameOpen && (
-        <div className="terminal-mode__game">
-          <SwingGame />
-          <button type="button" className="pixel-btn" onClick={() => setGameOpen(false)}>
-            Quit game
-          </button>
-        </div>
+            {gameOpen && (
+              <div className="terminal-mode__game">
+                <SwingGame />
+                <button
+                  type="button"
+                  className="pixel-btn"
+                  onClick={() => setGameOpen(false)}
+                >
+                  Quit game
+                </button>
+              </div>
+            )}
+
+            <form className="terminal-mode__input-row" onSubmit={submit}>
+              <span className="terminal-mode__prompt">guest@gokmeroz:~$</span>
+              <input
+                ref={inputRef}
+                type="text"
+                className="terminal-mode__input"
+                value={value}
+                onChange={(e) => setValue(e.target.value)}
+                onKeyDown={onInputKeyDown}
+                autoComplete="off"
+                autoCapitalize="off"
+                spellCheck={false}
+                aria-label="Terminal command input"
+              />
+              <span className="terminal-mode__cursor" aria-hidden="true" />
+            </form>
+          </div>
+        </Modal>
       )}
-
-      <form className="terminal-mode__input-row" onSubmit={submit}>
-        <span className="terminal-mode__prompt">guest@gokmeroz:~$</span>
-        <input
-          ref={inputRef}
-          type="text"
-          className="terminal-mode__input"
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-          onKeyDown={onInputKeyDown}
-          autoComplete="off"
-          autoCapitalize="off"
-          spellCheck={false}
-          aria-label="Terminal command input"
-        />
-        <span className="terminal-mode__cursor" aria-hidden="true" />
-      </form>
-    </div>
+    </>
   );
 }

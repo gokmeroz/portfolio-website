@@ -1,6 +1,6 @@
-// src/sections/Works.tsx
 import { useState } from "react";
-import { Github, Play } from "lucide-react";
+import { ArrowUpRight, X, Play, Github } from "lucide-react";
+import Modal from "../components/Modal";
 import Section from "../components/Section";
 import SectionHeader from "../components/SectionHeader";
 import PipelineMachine from "../components/pixelScenes/PipelineMachine";
@@ -40,24 +40,26 @@ function ActionLink({
 type ExplainMode = "normal" | "technical" | "impact";
 
 const EXPLAIN_MODES: { key: ExplainMode; label: string }[] = [
-  { key: "normal", label: "Explain Normally" },
-  { key: "technical", label: "Explain Technically" },
-  { key: "impact", label: "Business Impact" },
+  { key: "normal", label: "Overview" },
+  { key: "technical", label: "Engineering" },
+  { key: "impact", label: "Impact" },
 ];
 
 function ExplainToggle({
   explain,
   panelId,
+  highlights,
   inProgress,
 }: {
   explain: Project["explain"];
   panelId: string;
+  highlights: string[];
   inProgress?: boolean;
 }) {
   const [mode, setMode] = useState<ExplainMode>("normal");
 
   return (
-    <div className="border-4 border-dashed border-[var(--color-border)] bg-[var(--color-bg-base)] p-4">
+    <div className="border rounded-lg border-[var(--color-border)] bg-[var(--color-bg-base)] p-4">
       <div
         role="group"
         aria-label="Explanation depth"
@@ -89,6 +91,13 @@ function ExplainToggle({
             {mode === "normal" ? explain.normal : explain.technical}
           </p>
         )}
+        {mode !== "impact" && (
+          <ul className="pixel-list mt-4">
+            {highlights.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        )}
       </div>
     </div>
   );
@@ -106,7 +115,7 @@ function ProjectTrailer({
   const [playing, setPlaying] = useState(false);
 
   return (
-    <div className="border-b-4 border-[var(--color-border)] bg-[var(--color-ink)] p-4 sm:p-6">
+    <div className="border-b border-[var(--color-border)] bg-[var(--color-ink)] p-4 sm:p-6">
       <div className="relative mx-auto aspect-video max-w-4xl">
         {playing ? (
           <video
@@ -153,162 +162,152 @@ function ProjectTrailer({
   );
 }
 
-// One accent per issue, cycling down the list.
-const ISSUE_STYLES = [
-  { bar: "panel-bar--red", panel: "pixel-panel--red" },
-  { bar: "panel-bar--blue", panel: "pixel-panel--blue" },
-  { bar: "panel-bar--gold", panel: "pixel-panel--gold" },
-  { bar: "", panel: "" },
-];
+const covers = {
+  manti: ["Mantı", "Generating stories offline on a PSP with 64 MiB of RAM."],
+  comartist: [
+    "ComArtist",
+    "A team of AI agents that turns a story idea into a comic.",
+  ],
+  reprobot: [
+    "ReproBot",
+    "Reproducing machine learning experiments from research papers.",
+  ],
+  nummoria: [
+    "Nummoria",
+    "My solo-built personal finance app for income, expenses, and investments.",
+  ],
+  jobpilot: ["JobPilot", "A job application pipeline with human review."],
+  "hft-btc": [
+    "High-frequency trading",
+    "A real-time crypto trading simulator.",
+  ],
+  eyehub: ["Eyehub", "Backend infrastructure for dyslexia research."],
+};
 
-function ProjectCard({
+function ProjectDetails({
   project,
-  index,
+  onClose,
 }: {
   project: Project;
-  index: number;
+  onClose: () => void;
 }) {
-  const Icon = project.icon;
-  const explainPanelId = `explain-panel-${index}`;
-  const style = ISSUE_STYLES[index % ISSUE_STYLES.length];
-  // JobPilot's card can run its pipeline as a small live demo
-  const hasDemo = project.id === "jobpilot";
-  const [demoOpen, setDemoOpen] = useState(false);
-  const demoId = `project-demo-${project.id}`;
-  const { trailer } = project;
+  const { id, title, links, trailer, highlights, techs } = project;
+  const [demo, setDemo] = useState(false);
   return (
-    <article id={`project-${project.id}`} className={`pixel-panel ${style.panel}`}>
-      <div className={`panel-bar !flex-nowrap !justify-start !gap-4 ${style.bar}`}>
-        {/* Logo */}
-        <div className="flex h-12 w-12 shrink-0 items-center justify-center border-2 border-[var(--color-border)] bg-[var(--color-surface)] p-1.5">
-          {project.emoji ? (
-            <span aria-hidden="true" className="text-3xl leading-none">
-              {project.emoji}
-            </span>
-          ) : Icon ? (
-            <Icon
-              className="h-6 w-6 text-[var(--color-ink)]"
-              strokeWidth={2}
-            />
-          ) : (
-            <img
-              src={project.logoSrc}
-              alt={`${project.title} logo`}
-              width={144}
-              height={144}
-              loading="lazy"
-              decoding="async"
-              className="h-full w-full object-contain"
-            />
-          )}
+    <Modal label={title} onClose={onClose}>
+      <article className="project-detail">
+        <div className="dialog-bar">
+          <h2>{title}</h2>
+          <button onClick={onClose} aria-label="Close project">
+            <X />
+          </button>
         </div>
-        <div className="min-w-0">
-          <p aria-hidden="true">Issue #{String(index + 1).padStart(2, "0")}</p>
-          <h3 className="mt-1 font-sans text-base font-extrabold normal-case leading-6 tracking-normal text-inherit sm:text-lg">
-            {project.title}
-          </h3>
-        </div>
-      </div>
-
-      {trailer && <ProjectTrailer trailer={trailer} title={project.title} />}
-
-      <div className="grid grid-cols-1 gap-8 p-4 sm:p-6 lg:grid-cols-2">
-        {/* Story */}
-        <div className="min-w-0">
-          <p className="text-lg leading-8 text-[var(--color-text-base)]">
-            {project.description}
-          </p>
-
-          {project.highlights.length > 0 && (
-            <ul className="pixel-list mt-6 text-base leading-7 text-[var(--color-text-base)]">
-              {project.highlights.map((highlight) => (
-                <li key={highlight}>{highlight}</li>
-              ))}
-            </ul>
-          )}
-        </div>
-
-        {/* Explain / stack / actions */}
-        <div className="flex min-w-0 flex-col gap-6">
-          <ExplainToggle
-            explain={project.explain}
-            panelId={explainPanelId}
-            inProgress={project.inProgress}
-          />
-
-          <div>
-            <span className="font-pixel-ui text-[10px] uppercase tracking-[0.12em] text-[var(--color-text-muted)]">
-              Tech Stack
-            </span>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {project.techs.map((tech) => (
-                <span key={tech} className="pixel-chip">
-                  {tech}
-                </span>
-              ))}
-            </div>
-          </div>
-
-          <div className="mt-auto flex flex-wrap gap-5 pb-2">
-            {project.links.what && (
-              <ActionLink href={project.links.what}>What</ActionLink>
-            )}
-
-            {project.links.code && (
-              <ActionLink href={project.links.code} kind="code">
-                Code
+        <div className="detail-content">
+          <div className="flex flex-wrap gap-3">
+            {links.code && (
+              <ActionLink href={links.code} kind="code">
+                Source code
               </ActionLink>
             )}
-
-            {project.links.live && project.links.live !== "#" && (
-              <ActionLink href={project.links.live} variant="primary" kind="live">
-                Live
+            {links.live && links.live !== "#" && (
+              <ActionLink href={links.live} variant="primary" kind="live">
+                Live site
               </ActionLink>
             )}
-
-            {hasDemo && (
+            {links.what && (
+              <ActionLink href={links.what}>Project page</ActionLink>
+            )}
+            {id === "jobpilot" && (
               <button
-                type="button"
                 className="pixel-btn primary"
-                aria-expanded={demoOpen}
-                aria-controls={demoId}
-                onClick={() => setDemoOpen(!demoOpen)}
+                aria-expanded={demo}
+                onClick={() => setDemo(!demo)}
               >
-                {demoOpen ? "Hide pipeline" : "Run the pipeline"}
+                {demo ? "Hide pipeline" : "Run the pipeline"}
               </button>
             )}
           </div>
-        </div>
-      </div>
-
-      {hasDemo && demoOpen && (
-        <div
-          id={demoId}
-          className="border-t-4 border-[var(--color-border)] bg-[var(--color-surface-2)] p-4 sm:p-6"
-        >
-          <div className="pixel-panel mx-auto max-w-xl">
-            <PipelineMachine />
+          {demo && <PipelineMachine />}
+          {trailer && <ProjectTrailer trailer={trailer} title={title} />}
+          <ExplainToggle
+            highlights={highlights}
+            explain={project.explain}
+            panelId={`explain-${id}`}
+            inProgress={project.inProgress}
+          />
+          <div className="flex flex-wrap gap-2">
+            {techs.map((item) => (
+              <span key={item} className="pixel-chip">
+                {item}
+              </span>
+            ))}
           </div>
         </div>
-      )}
-    </article>
+      </article>
+    </Modal>
   );
 }
 
 export default function Works() {
+  const [selected, setSelected] = useState<Project | null>(null);
   return (
     <Section id="projects">
-      <SectionHeader
-        eyebrow="Quest Log"
-        title="Projects & Works"
-        description="A selection of systems I built across fintech, AI-driven automation, and algorithmic trading — focused on product thinking, scalable backend architecture, and clear user-facing execution."
-      />
-
-      <div className="space-y-12">
-        {projects.map((project, i) => (
-          <ProjectCard key={project.title} project={project} index={i} />
-        ))}
+      <SectionHeader eyebrow="01 / Portfolio" title="Selected projects" />
+      <div className="projects">
+        {projects.map((project) => {
+          const [name, summary] = covers[project.id];
+          const featured = [
+            "manti",
+            "comartist",
+            "reprobot",
+            "nummoria",
+          ].includes(project.id);
+          return (
+            <article
+              key={project.id}
+              id={`project-${project.id}`}
+              className={featured ? "featured" : "compact"}
+            >
+              <button
+                onClick={() => setSelected(project)}
+                aria-haspopup="dialog"
+              >
+                {featured && (
+                  <span aria-hidden="true" className={`art ${project.id}`} />
+                )}
+                <span className="project-caption">
+                  <span className="project-name">{name}</span>
+                  <span className="blurb">{summary}</span>
+                  <ArrowUpRight aria-hidden="true" />
+                </span>
+              </button>
+              <noscript>
+                <details>
+                  <summary>Project details</summary>
+                  <p>{project.description}</p>
+                  <p>{project.techs.join(" · ")}</p>
+                  {project.links.code && (
+                    <ActionLink href={project.links.code}>
+                      Source code
+                    </ActionLink>
+                  )}
+                  {project.links.live && (
+                    <ActionLink href={project.links.live}>Live site</ActionLink>
+                  )}
+                  {project.links.what && (
+                    <ActionLink href={project.links.what}>
+                      Project page
+                    </ActionLink>
+                  )}
+                </details>
+              </noscript>
+            </article>
+          );
+        })}
       </div>
+      {selected && (
+        <ProjectDetails project={selected} onClose={() => setSelected(null)} />
+      )}
     </Section>
   );
 }

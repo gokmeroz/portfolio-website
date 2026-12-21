@@ -1,101 +1,227 @@
-import { FileCheck2, MapPin, Plane } from "lucide-react";
-import HeroScene from "../components/HeroScene";
+import spider from "../assets/icons/spider.svg";
+import { RESUME_URL } from "../data/profile";
+import { useState, useEffect } from "react";
+import { Github, Linkedin, Mail } from "lucide-react";
+import city from "../assets/istanbul-night.webp";
 
-export default function Hero() {
+const localTime = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Europe/Istanbul",
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+});
+
+function Clock() {
+  const [time, setTime] = useState("--:--:--");
+  useEffect(() => {
+    const tick = () => setTime(localTime.format(new Date()));
+    tick();
+    const timer = window.setInterval(tick, 1000);
+    return () => window.clearInterval(timer);
+  }, []);
   return (
-    // pt-14 keeps the opening lines clear of the fixed Spidey-Guide badge
-    // and its "Click me!" callout in the top-left corner.
-    <section className="pt-14">
-      <div className="grid gap-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-center">
-        <div className="min-w-0">
-          {/* Eyebrow */}
-          <p className="caption-box">Hi, my name is</p>
+    <div className="location">
+      <svg
+        width="16"
+        height="20"
+        viewBox="0 0 16 20"
+        fill="currentColor"
+        aria-hidden="true"
+      >
+        <path
+          fillRule="evenodd"
+          d="M4 0h8v2h2v2h2v8h-2v2h-2v2h-2v2H9v2H7v-2H6v-2H4v-2H2v-2H0V4h2V2h2zm2 4v2H4v4h2v2h4v-2h2V6h-2V4z"
+        />
+      </svg>
+      Istanbul, TR <span>{time}</span>
+    </div>
+  );
+}
 
-          {/* Name */}
-          {/* Press Start 2P draws a capital Ö at lowercase height, so the
-              visible name builds it from an O plus two pixel dots
-              (.display-cap-o); assistive tech reads the plain text. */}
-          <h1 className="hero-name mt-6">
-            <span className="sr-only">Göktuğ Mert Özdoğan.</span>
-            <span aria-hidden="true">
-              Göktuğ Mert{" "}
-              <span className="whitespace-nowrap">
-                <span className="display-cap-o">O</span>zdoğan.
-              </span>
+export function Socials() {
+  return (
+    <div className="socials">
+      <a
+        href="https://github.com/gokmeroz"
+        aria-label="GitHub"
+        target="_blank"
+        rel="noreferrer"
+      >
+        <Github />
+      </a>
+      <a
+        href="https://linkedin.com/in/goktugmertozdogan"
+        aria-label="LinkedIn"
+        target="_blank"
+        rel="noreferrer"
+      >
+        <Linkedin />
+      </a>
+      <a
+        href="https://x.com/gokmeroz_dev"
+        aria-label="X"
+        target="_blank"
+        rel="noreferrer"
+      >
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M2 2h6.3l5.2 7.1L19.6 2H22l-7.4 8.6L22.8 22h-6.4l-5.8-8L3.7 22H1.3l8.2-9.5zm3.5 1.8 11.8 16.4h2L7.4 3.8z" />
+        </svg>
+      </a>
+      <a href="mailto:goekmeroz@gmail.com" aria-label="Email">
+        <Mail />
+      </a>
+    </div>
+  );
+}
+
+type HeroProps = { play: () => void; ask: () => void };
+
+function Skyline({ play, ask }: HeroProps) {
+  const [hearts, setHearts] = useState(0);
+  const [shower, setShower] = useState(0);
+  return (
+    <>
+      <div className="sky">
+        <img
+          className="city"
+          src={city}
+          fetchPriority="high"
+          alt="Spider-Man sits with his back to us on a rooftop, looking across Istanbul toward Galata Tower."
+        />
+        <button className="guide-launch" onClick={ask} aria-haspopup="dialog">
+          <img src={spider} alt="" width="30" height="25" />
+          Ask Spidey-Guide
+        </button>
+        <button
+          className="rooftop"
+          aria-label="Send Spider-Man a heart"
+          onClick={() => setHearts((p) => p + 1)}
+        >
+          {hearts > 0 && (
+            <span key={hearts} className="heart" role="status">
+              <svg viewBox="0 0 13 11" width="32" aria-hidden="true">
+                <path
+                  fill="#ff5379"
+                  d="M1 1h1V0h3v1h1v1h1V1h1V0h3v1h1v1h1v3h-1v1h-1v1h-1v1H9v1H8v1H7v1H6v-1H5V9H4V8H3V7H2V6H1V5H0V2h1z"
+                />
+                <path fill="white" d="M2 2h2v1H3v1H2z" />
+              </svg>
+              <span className="sr-only">Hearts sent: {hearts}</span>
             </span>
-          </h1>
-
-          {/* Tagline */}
-          <h2 className="hero-tagline mt-4">
-            I build things.
-            <span className="hero-cursor" aria-hidden="true" />
-          </h2>
-
-          {/* Short intro (keep hero tight; full bio lives below) */}
-          <p className="mt-6 max-w-2xl text-lg leading-8 text-[var(--color-text-base)]">
-            A CS graduate (2025) with 1.5+ years of hands-on experience across
-            enterprise internships and a shipped production fintech app, I’m a
-            software engineer focused on backend-leaning full-stack work,
-            data-driven features, and finance tech — with a growing pull toward
-            applied AI/ML, from agentic pipelines to production model
-            integration. I care about clean, accessible digital experiences that
-            actually ship and scale.
-          </p>
-
-          {/* Location / relocation / work-authorization signal */}
-          <div className="mt-6 flex flex-wrap items-center gap-2">
-            <span className="pixel-chip">
-              <MapPin size={12} strokeWidth={2.25} className="mr-1.5 shrink-0" />
-              Istanbul, Turkey
-            </span>
-            <span className="pixel-chip">
-              <Plane size={12} strokeWidth={2.25} className="mr-1.5 shrink-0" />
-              Open to relocation, on-site anywhere the role needs me
-            </span>
-            <span className="pixel-chip">
-              <FileCheck2 size={12} strokeWidth={2.25} className="mr-1.5 shrink-0" />
-              Turkish citizen — visa sponsorship needed outside Turkey
-            </span>
-          </div>
-
-          {/* Next step for a visitor with thirty seconds */}
-          <div className="mt-8 flex flex-wrap items-center gap-4">
-            <a href="#projects" className="pixel-btn primary">
-              View projects
-            </a>
-            <a href="#contact" className="pixel-btn">
-              Get in touch
-            </a>
-          </div>
-        </div>
-
-        <HeroScene />
+          )}
+        </button>
+        <button
+          className="tower"
+          title="Play the skyline synth"
+          aria-label="Play the skyline synth"
+          onClick={play}
+        />
+        <button
+          className="moon"
+          aria-label="Make a wish on a shooting star"
+          onClick={() => setShower((s) => s + 1)}
+        />
       </div>
+      <div className="starlight" aria-hidden="true">
+        {Array.from({ length: 33 }, (_, i) => (
+          <i
+            key={i}
+            style={{
+              left: ((i * 37 + 4) % 98) * 0.55 + "%",
+              top: ((i * 13.7 + 2) % 42) + "%",
+              animationDelay: -i * 0.41 + "s",
+            }}
+          />
+        ))}
+        <b className="meteor" />
+        {shower > 0 && (
+          <div key={shower} className="shower">
+            {Array.from({ length: 14 }, (_, i) => (
+              <b
+                key={i}
+                className="meteor"
+                style={{
+                  left: ((i * 17) % 80) + 18 + "%",
+                  top: ((i * 19) % 35) + "%",
+                  animationDelay: i * 0.16 + "s",
+                }}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+    </>
+  );
+}
 
-      <div className="mt-12 grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-end">
-        <div className="space-y-4">
-          <p className="max-w-prose text-lg leading-8 text-[var(--color-text-base)]">
-            I’m a software engineer from Istanbul who’s been building things
-            since I was a kid — these days that means backend systems and AI,
-            with Node.js, C#/.NET, and Python as home turf. Outside of code:
-            football, combat sports, comics, and probably too many tabs open on
-            the markets.
-          </p>
-          <p className="font-pixel-ui text-[11px] uppercase tracking-[0.08em] text-[var(--color-text-muted)]">
-            Curious about the rest? Ask{" "}
-            <span className="text-[var(--color-accent)]">Spidey-Guide</span> —
-            that’s what it’s for.
-          </p>
+export default function Hero({ play, ask }: HeroProps) {
+  return (
+    <section className="hero" id="home">
+      <Skyline ask={ask} play={play} />
+      <div className="frame intro">
+        <div className="status">
+          <i />
+          Available for work
         </div>
-
-        <h3 className="motto">
-          <span className="block-red">Code.</span>
-          <span className="block-blue">Build.</span>
-          <span className="block-gold">Invest.</span>
-          <span className="bg-[var(--color-ink)] text-[var(--color-on-accent)]">
-            Repeat.
-          </span>
-        </h3>
+        <h1>
+          Göktuğ Mert <br />
+          Özdoğan<span>.</span>
+        </h1>
+        <p className="profession">
+          Software Engineer<span aria-hidden="true">_</span>
+        </p>
+        <p className="summary">
+          I build backend systems, fintech apps, and AI tools that run
+          everywhere from servers to a PSP.
+        </p>
+        <div className="actions">
+          <a className="action primary" href="#projects">
+            View projects
+            <svg
+              viewBox="0 0 20 18"
+              width="20"
+              fill="currentColor"
+              aria-hidden="true"
+            >
+              <path d="M9 0h3v3h3v3h3v2h2v2h-2v2h-3v3h-3v3H9v-3h2v-3h3v-2H0V8h14V6h-3V3H9z" />
+            </svg>
+          </a>
+          <a
+            className="action"
+            href={RESUME_URL}
+            target="_blank"
+            rel="noreferrer"
+          >
+            <svg
+              viewBox="0 0 18 18"
+              width="18"
+              fill="currentColor"
+              aria-hidden="true"
+            >
+              <path d="M8 0h2v8h2V6h2v2h-2v2h-2v2H8v-2H6V8H4V6h2v2h2zM0 12h2v4h14v-4h2v6H0z" />
+            </svg>
+            Résumé
+          </a>
+        </div>
+      </div>
+      <div className="frame hero-foot">
+        <Clock />
+        <a className="explore" href="#projects" aria-label="Scroll to projects">
+          <svg
+            width="24"
+            height="22"
+            viewBox="0 0 24 22"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path
+              id="chevron"
+              d="M0 0h4v3h5v3h6V3h5V0h4v4h-4v3h-5v3H9V7H4V4H0z"
+            />
+            <use href="#chevron" y="10" />
+          </svg>
+        </a>
+        <Socials />
       </div>
     </section>
   );

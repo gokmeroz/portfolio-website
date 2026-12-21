@@ -11,6 +11,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource/jersey-10": "^5.3.1",
     "lucide-react": "^0.546.0",
     "nodemon": "^3.1.10",
     "react": "^19.1.1",

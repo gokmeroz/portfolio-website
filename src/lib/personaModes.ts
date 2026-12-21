@@ -1,3 +1,4 @@
+import { RESUME_URL } from "../data/profile";
 // Single source of truth for the persona-portal system. All sections exist
 // once in the component tree (see App.tsx) — a mode only changes render
 // order, which section is emphasized, and a handful of CTA labels. No
@@ -42,7 +43,11 @@ export const DEFAULT_ORDER: SectionId[] = [
 
 export type PersonaMode = "recruiter" | "engineer" | "explorer";
 
-export const PERSONA_MODES: PersonaMode[] = ["recruiter", "engineer", "explorer"];
+export const PERSONA_MODES: PersonaMode[] = [
+  "recruiter",
+  "engineer",
+  "explorer",
+];
 
 export type BannerAction = {
   label: string;
@@ -106,7 +111,7 @@ export const MODES: Record<PersonaMode, ModeConfig> = {
     },
     bannerAction: {
       label: "Download CV",
-      href: "/resume/Goktug-Mert-Ozdogan-Resume.pdf",
+      href: RESUME_URL,
       external: true,
     },
     availabilityBadge: "Available — open to relocation",

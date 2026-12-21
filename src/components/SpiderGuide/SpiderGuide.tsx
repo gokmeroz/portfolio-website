@@ -10,29 +10,47 @@ import {
   setFocusMode,
   suggestQuestions,
 } from "../../lib/spiderGuide";
-import type { GuideIntent, GuideSessionContext } from "../../lib/spiderGuide/types";
+import type {
+  GuideIntent,
+  GuideSessionContext,
+} from "../../lib/spiderGuide/types";
 import type { GuideSuggestion } from "../../lib/spiderGuide/suggestQuestions";
-import SpiderGuideAvatar from "./SpiderGuideAvatar";
 import SpiderGuidePanel from "./SpiderGuidePanel";
 import type { SpiderGuideLogEntry } from "./SpiderGuideResults";
 
 const SCAN_DELAY_MS = 350;
 const DEBOUNCE_MS = 150;
-const RESET_PHRASES = new Set(["reset", "reset guide", "start over", "clear topic", "clear context"]);
+const RESET_PHRASES = new Set([
+  "reset",
+  "reset guide",
+  "start over",
+  "clear topic",
+  "clear context",
+]);
 
 let entryId = 0;
 const nextEntryId = () => entryId++;
 
 function prefersReducedMotion(): boolean {
-  return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  return (
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
 }
 
-export default function SpiderGuide() {
-  const [open, setOpen] = useState(false);
-  const [seen, setSeen] = useState(false);
-  const [context, setContext] = useState<GuideSessionContext>(() => loadGuideContext());
+export default function SpiderGuide({
+  open,
+  onClose,
+}: {
+  open: boolean;
+  onClose: () => void;
+}) {
+  const [context, setContext] = useState<GuideSessionContext>(() =>
+    loadGuideContext(),
+  );
   const [entries, setEntries] = useState<SpiderGuideLogEntry[]>([]);
-  const [selectedPersona, setSelectedPersona] = useState<GuideVisitorPersona>("recruiter");
+  const [selectedPersona, setSelectedPersona] =
+    useState<GuideVisitorPersona>("recruiter");
 
   const [inputValue, setInputValue] = useState("");
   const [debouncedValue, setDebouncedValue] = useState("");
@@ -41,50 +59,50 @@ export default function SpiderGuide() {
 
   const logRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
-  const scanTimer = useRef<number | null>(null);
+  const scans = useRef(new Set<number>());
   const debounceTimer = useRef<number | null>(null);
 
-  const intentById = useMemo(() => new Map(ALL_INTENTS.map((intent) => [intent.id, intent] as const)), []);
-  const suggestions = useMemo(() => suggestQuestions(debouncedValue, ALL_INTENTS), [debouncedValue]);
+  const intentById = useMemo(
+    () => new Map(ALL_INTENTS.map((intent) => [intent.id, intent] as const)),
+    [],
+  );
+  const suggestions = useMemo(
+    () => suggestQuestions(debouncedValue, ALL_INTENTS),
+    [debouncedValue],
+  );
 
   useEffect(() => {
-    if (logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight;
-  }, [entries]);
+    const log = logRef.current;
+    const last = log?.lastElementChild;
+    // Keep the start of long answers visible even on short mobile screens.
+    if (log && last)
+      log.scrollTop +=
+        last.getBoundingClientRect().top - log.getBoundingClientRect().top - 12;
+  }, [entries, open]);
 
   useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") closeGuide();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    if (open && window.matchMedia("(pointer: fine)").matches)
+      inputRef.current?.focus();
   }, [open]);
 
   useEffect(() => {
     if (debounceTimer.current) window.clearTimeout(debounceTimer.current);
-    debounceTimer.current = window.setTimeout(() => setDebouncedValue(inputValue), DEBOUNCE_MS);
+    debounceTimer.current = window.setTimeout(
+      () => setDebouncedValue(inputValue),
+      DEBOUNCE_MS,
+    );
     return () => {
       if (debounceTimer.current) window.clearTimeout(debounceTimer.current);
     };
   }, [inputValue]);
 
   useEffect(() => {
+    const pending = scans.current;
     return () => {
-      if (scanTimer.current) window.clearTimeout(scanTimer.current);
+      pending.forEach((id) => window.clearTimeout(id));
       if (debounceTimer.current) window.clearTimeout(debounceTimer.current);
     };
   }, []);
-
-  function openGuide() {
-    setOpen(true);
-    if (!seen) setSeen(true);
-    noopAnalytics({ type: "guide_opened" });
-    window.setTimeout(() => inputRef.current?.focus(), 50);
-  }
-
-  function closeGuide() {
-    setOpen(false);
-  }
 
   function revealIntent(intent: GuideIntent) {
     setContext((prev) => advanceContext(prev, intent));
@@ -96,7 +114,7 @@ export default function SpiderGuide() {
           // No intent currently wires this; reserved for future easter-egg hooks.
         },
       },
-      noopAnalytics
+      noopAnalytics,
     );
   }
 
@@ -105,15 +123,20 @@ export default function SpiderGuide() {
     setEntries((prev) => [...prev, { id, query, result, scanning: true }]);
 
     const reveal = () => {
-      setEntries((prev) => prev.map((e) => (e.id === id ? { ...e, scanning: false } : e)));
+      setEntries((prev) =>
+        prev.map((e) => (e.id === id ? { ...e, scanning: false } : e)),
+      );
       if (result.status === "matched") revealIntent(result.intent);
     };
 
     if (prefersReducedMotion()) {
       reveal();
     } else {
-      if (scanTimer.current) window.clearTimeout(scanTimer.current);
-      scanTimer.current = window.setTimeout(reveal, SCAN_DELAY_MS);
+      const timer = window.setTimeout(() => {
+        scans.current.delete(timer);
+        reveal();
+      }, SCAN_DELAY_MS);
+      scans.current.add(timer);
     }
   }
 
@@ -140,7 +163,6 @@ export default function SpiderGuide() {
   }
 
   function handleSelectIntent(intent: GuideIntent) {
-    if (!open) openGuide();
     setInputValue("");
     setSuggestionsOpen(false);
     setActiveSuggestionIndex(-1);
@@ -158,7 +180,27 @@ export default function SpiderGuide() {
     setSuggestionsOpen(value.trim().length >= 2);
   }
 
+  function closeGuide() {
+    setSuggestionsOpen(false);
+    // Keep pending answers, but don't navigate after the visitor leaves the guide.
+    if (scans.current.size) {
+      scans.current.forEach((id) => window.clearTimeout(id));
+      scans.current.clear();
+      setEntries((prev) =>
+        prev.map((entry) =>
+          entry.scanning ? { ...entry, scanning: false } : entry,
+        ),
+      );
+    }
+    onClose();
+  }
+
   function handleReset() {
+    setInputValue("");
+    setSuggestionsOpen(false);
+    setActiveSuggestionIndex(-1);
+    scans.current.forEach((id) => window.clearTimeout(id));
+    scans.current.clear();
     setContext(resetGuideContext());
     setEntries([]);
     window.setTimeout(() => inputRef.current?.focus(), 30);
@@ -166,11 +208,6 @@ export default function SpiderGuide() {
 
   return (
     <>
-      <SpiderGuideAvatar
-        open={open}
-        seen={seen}
-        onToggleOpen={() => (open ? closeGuide() : openGuide())}
-      />
       <SpiderGuidePanel
         open={open}
         onClose={closeGuide}

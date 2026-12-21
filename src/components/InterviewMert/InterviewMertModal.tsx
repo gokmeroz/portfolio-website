@@ -1,3 +1,4 @@
+import Modal from "../Modal";
 // src/components/InterviewMert/InterviewMertModal.tsx
 import { useEffect, useRef, useState } from "react";
 import {
@@ -25,22 +26,10 @@ export default function InterviewMertModal({
   const [showResponse, setShowResponse] = useState(false);
 
   const panelRef = useRef<HTMLDivElement | null>(null);
-  const closeButtonRef = useRef<HTMLButtonElement | null>(null);
 
   const question: InterviewQuestion | undefined = INTERVIEW_QUESTIONS.find(
-    (q) => q.id === selectedId
+    (q) => q.id === selectedId,
   );
-
-  useEffect(() => {
-    if (!open) return;
-    window.setTimeout(() => closeButtonRef.current?.focus(), 30);
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, onClose]);
 
   useEffect(() => {
     if (!open) return;
@@ -74,19 +63,8 @@ export default function InterviewMertModal({
         : "Spidey-Guide's challenge";
 
   return (
-    <div
-      className="interview-modal__backdrop"
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-    >
-      <div
-        ref={panelRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="interview-mert-title"
-        className="interview-modal__panel pixel-panel p-6"
-      >
+    <Modal label="Interview Mert" onClose={onClose}>
+      <div ref={panelRef} className="interview-modal__panel pixel-panel p-6">
         <div className="flex items-start justify-between gap-4">
           <h2
             id="interview-mert-title"
@@ -95,7 +73,6 @@ export default function InterviewMertModal({
             Interview Mert
           </h2>
           <button
-            ref={closeButtonRef}
             type="button"
             onClick={onClose}
             aria-label="Close Interview Mert"
@@ -218,15 +195,11 @@ export default function InterviewMertModal({
           </div>
         )}
       </div>
-    </div>
+    </Modal>
   );
 }
 
-function QuestionPicker({
-  onSelect,
-}: {
-  onSelect: (id: string) => void;
-}) {
+function QuestionPicker({ onSelect }: { onSelect: (id: string) => void }) {
   return (
     <div className="mt-6">
       <p className="text-lg leading-7 text-[var(--color-text-base)]/75">

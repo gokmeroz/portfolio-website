@@ -1,4 +1,9 @@
-import type { GuideAction, GuideAnalyticsHandler, GuideExternalLinkId } from "./types";
+import { RESUME_URL } from "../../data/profile";
+import type {
+  GuideAction,
+  GuideAnalyticsHandler,
+  GuideExternalLinkId,
+} from "./types";
 
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
@@ -6,14 +11,15 @@ const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 // already exists elsewhere in the site (Nav, Contact, Works, RecentActivity).
 // Intent data can only reference these by id, never by raw URL.
 const ALLOWLISTED_LINKS: Record<GuideExternalLinkId, string> = {
-  resume: "/resume/Goktug-Mert-Ozdogan-Resume.pdf",
+  resume: RESUME_URL,
   github: "https://github.com/gokmeroz",
   linkedin: "https://linkedin.com/in/goktugmertozdogan",
   x: "https://x.com/gokmeroz_dev",
   medium: "https://medium.com/@goekmeroz",
   "nummoria-live": "https://www.nummoria.com",
   "nummoria-code": "https://github.com/gokmeroz/nummoria",
-  "jobpilot-code": "https://github.com/gokmeroz/jobpilot-autopilot-for-job-applications",
+  "jobpilot-code":
+    "https://github.com/gokmeroz/jobpilot-autopilot-for-job-applications",
   "hft-code": "https://github.com/fazlialtunn/hft-bitcoin-capstone",
   inzva: "https://inzva.com/ai-projects",
 };
@@ -37,12 +43,19 @@ const SKILLS_GROUP_ELEMENT_IDS: Record<string, string> = {
 };
 
 export type GuideActionHandlers = {
-  onSwitchMode?: (mode: Extract<GuideAction, { type: "switch-mode" }>["mode"]) => void;
-  onTriggerEasterEgg?: (id: Extract<GuideAction, { type: "trigger-easter-egg" }>["id"]) => void;
+  onSwitchMode?: (
+    mode: Extract<GuideAction, { type: "switch-mode" }>["mode"],
+  ) => void;
+  onTriggerEasterEgg?: (
+    id: Extract<GuideAction, { type: "trigger-easter-egg" }>["id"],
+  ) => void;
 };
 
 function prefersReducedMotion(): boolean {
-  return typeof window !== "undefined" && window.matchMedia(REDUCED_MOTION_QUERY).matches;
+  return (
+    typeof window !== "undefined" &&
+    window.matchMedia(REDUCED_MOTION_QUERY).matches
+  );
 }
 
 function scrollToSection(id: string): void {
@@ -60,7 +73,9 @@ function scrollToSection(id: string): void {
   // page stuck without ever reaching the target. An instant jump always
   // lands correctly, which matters more than the animation for a guide
   // action a visitor is actively waiting on.
-  el.scrollIntoView({ behavior: "auto", block: "start" });
+  const details = el.closest("details");
+  if (details) details.open = true;
+  el.scrollIntoView({ behavior: "instant", block: "start" });
 }
 
 const HIGHLIGHT_CLASS = "guide-highlight";
@@ -91,7 +106,7 @@ function openAllowlistedLink(id: GuideExternalLinkId): void {
 export function executeGuideActions(
   actions: GuideAction[] | undefined,
   handlers: GuideActionHandlers = {},
-  onExecuted?: GuideAnalyticsHandler
+  onExecuted?: GuideAnalyticsHandler,
 ): void {
   if (!actions) return;
 
@@ -143,7 +158,7 @@ export function executeGuideActions(
     onExecuted?.({ type: "guide_action_executed", actionType: action.type });
   }
 
-  if (scrollTarget) scrollToSection(scrollTarget);
+  if (scrollTarget) scrollToSection(highlightTarget ?? scrollTarget);
   if (highlightTarget) {
     const delay = prefersReducedMotion() ? 0 : highlightDelayMs;
     const targetId = highlightTarget;

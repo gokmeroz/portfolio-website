@@ -1,6 +1,3 @@
-import Section from "../components/Section";
-import SectionHeader from "../components/SectionHeader";
-
 const groups = [
   {
     id: "skills-languages-tools",
@@ -53,9 +50,7 @@ const BARS = ["panel-bar--red", "panel-bar--blue", "panel-bar--gold"];
 
 export default function Skills() {
   return (
-    <Section id="skills">
-      <SectionHeader eyebrow="Inventory" title="Skills" />
-
+    <>
       <div className="grid gap-8 md:grid-cols-2">
         {groups.map((g, gi) => (
           <div
@@ -78,6 +73,6 @@ export default function Skills() {
           </div>
         ))}
       </div>
-    </Section>
+    </>
   );
 }

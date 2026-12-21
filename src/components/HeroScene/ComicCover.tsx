@@ -1,3 +1,4 @@
+import { RESUME_URL } from "../../data/profile";
 import { useEffect, useRef, useState } from "react";
 import { FileText, Mail } from "lucide-react";
 import { experiences } from "../../data/experience";
@@ -14,10 +15,23 @@ import {
   type Point,
 } from "../pixelScenes/pixelArt";
 import { useScene } from "../pixelScenes/useScene";
-import { MERT_COLORS as C, PORTRAIT_RUNS, paintOutlined, type Run } from "./mertPortrait";
+import {
+  MERT_COLORS as C,
+  PORTRAIT_RUNS,
+  paintOutlined,
+  type Run,
+} from "./mertPortrait";
 
-const span = (from: number, to: number, cols: [number, number], color: string): Run[] =>
-  Array.from({ length: to - from + 1 }, (_, i): Run => [from + i, cols[0], cols[1], color]);
+const span = (
+  from: number,
+  to: number,
+  cols: [number, number],
+  color: string,
+): Run[] =>
+  Array.from(
+    { length: to - from + 1 },
+    (_, i): Run => [from + i, cols[0], cols[1], color],
+  );
 
 // Full figure, mid-swing: the head from the portrait, then a body in the
 // same suit — one arm up on the web, the other trailing, knees tucked.
@@ -73,7 +87,6 @@ const ROOFS = Array.from({ length: 12 }, (_, i) => ({
   height: 18 + Math.round(hash(i + 40) * 22),
 }));
 
-const RESUME_URL = "/resume/Goktug-Mert-Ozdogan-Resume.pdf";
 const EMAIL_URL = "mailto:goekmeroz@gmail.com";
 
 /** The cover art itself: canvas scene, issue tag and masthead. */
@@ -110,7 +123,9 @@ function CoverArt() {
       ctx.drawImage(skyline, farShift - SCENE_W, -6);
       ctx.drawImage(skyline, farShift + SCENE_W, -6);
       const roofShift = Math.round(look.x * -10);
-      ROOFS.forEach((roof, i) => drawRooftop(ctx, roof.x + roofShift, 20, roof.height, i + 40));
+      ROOFS.forEach((roof, i) =>
+        drawRooftop(ctx, roof.x + roofShift, 20, roof.height, i + 40),
+      );
 
       // the figure hangs from a fixed anchor, swaying a little
       const x = Math.round(FIGURE_X + look.x * 6 + Math.sin(time * 1.4) * 4);
@@ -120,7 +135,12 @@ function CoverArt() {
       ctx.fillStyle = SCENE_COLORS.paper;
       [0, 1, 2, 3].forEach((i) => {
         const offset = Math.floor(time * 60 + i * 23) % 40;
-        ctx.fillRect(x - 44 - i * 6 + offset / 4, y + 34 + i * 14, 26 - offset / 2, 2);
+        ctx.fillRect(
+          x - 44 - i * 6 + offset / 4,
+          y + 34 + i * 14,
+          26 - offset / 2,
+          2,
+        );
       });
 
       ctx.fillStyle = SCENE_COLORS.paper;
@@ -128,7 +148,7 @@ function CoverArt() {
         ctx,
         { x: x + GLOVE.col * FIGURE_SCALE, y: y + GLOVE.row * FIGURE_SCALE },
         WEB_ANCHOR,
-        2
+        2,
       );
       paintOutlined(ctx, FIGURE_RUNS, x, y, FIGURE_SCALE);
     };
@@ -172,8 +192,15 @@ export default function ComicCover() {
       <div>
         <CoverArt />
         <div className="hero-scene__caption">
-          <p>Four pages: who I am, where I've worked, what I've built, how to reach me.</p>
-          <button type="button" className="pixel-btn primary shrink-0" onClick={() => setPage(0)}>
+          <p>
+            Four pages: who I am, where I've worked, what I've built, how to
+            reach me.
+          </p>
+          <button
+            type="button"
+            className="pixel-btn primary shrink-0"
+            onClick={() => setPage(0)}
+          >
             Open the issue
           </button>
         </div>
@@ -190,10 +217,11 @@ export default function ComicCover() {
 
         {page === 0 && (
           <p>
-            I’m a software engineer from Istanbul who’s been building things since I was a kid —
-            these days that means backend systems and AI, with Node.js, C#/.NET, and Python as
-            home turf. Outside of code: football, combat sports, comics, and probably too many
-            tabs open on the markets.
+            I’m a software engineer from Istanbul who’s been building things
+            since I was a kid — these days that means backend systems and AI,
+            with Node.js, C#/.NET, and Python as home turf. Outside of code:
+            football, combat sports, comics, and probably too many tabs open on
+            the markets.
           </p>
         )}
 
@@ -223,7 +251,12 @@ export default function ComicCover() {
               <Mail size={13} strokeWidth={2.25} className="mr-1.5" />
               Email me
             </a>
-            <a href={RESUME_URL} target="_blank" rel="noreferrer" className="pixel-btn primary">
+            <a
+              href={RESUME_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="pixel-btn primary"
+            >
               <FileText size={13} strokeWidth={2.25} className="mr-1.5" />
               Download résumé
             </a>
@@ -232,15 +265,27 @@ export default function ComicCover() {
       </div>
 
       <div className="hero-scene__caption">
-        <button type="button" className="pixel-btn" onClick={() => setPage(page - 1)}>
+        <button
+          type="button"
+          className="pixel-btn"
+          onClick={() => setPage(page - 1)}
+        >
           {page === 0 ? "Cover" : "Back"}
         </button>
         {page < last ? (
-          <button type="button" className="pixel-btn primary" onClick={() => setPage(page + 1)}>
+          <button
+            type="button"
+            className="pixel-btn primary"
+            onClick={() => setPage(page + 1)}
+          >
             Next
           </button>
         ) : (
-          <button type="button" className="pixel-btn primary" onClick={() => setPage(-1)}>
+          <button
+            type="button"
+            className="pixel-btn primary"
+            onClick={() => setPage(-1)}
+          >
             Close issue
           </button>
         )}

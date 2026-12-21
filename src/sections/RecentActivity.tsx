@@ -1,6 +1,4 @@
 // src/sections/RecentActivity.tsx
-import Section from "../components/Section";
-import SectionHeader from "../components/SectionHeader";
 import { activities, type Activity } from "../data/activities";
 
 const STATUS_LABEL: Record<Activity["status"], string> = {
@@ -97,18 +95,12 @@ function ActivityCard({ activity }: { activity: Activity }) {
 
 export default function RecentActivity() {
   return (
-    <Section id="recent-activity">
-      <SectionHeader
-        eyebrow="Research Log"
-        title="Recent Activity"
-        description="What I’m building and testing right now."
-      />
-
+    <>
       <div className="space-y-10">
         {activities.map((activity) => (
           <ActivityCard key={activity.title} activity={activity} />
         ))}
       </div>
-    </Section>
+    </>
   );
 }

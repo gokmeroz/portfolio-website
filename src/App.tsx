@@ -1,74 +1,52 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useState } from "react";
+import { useMusic } from "./lib/useMusic";
+import Synth from "./components/Synth";
 import Nav from "./components/Nav";
-import Footer from "./components/Footer";
-import About from "./sections/About";
-import Works from "./sections/Works";
-import Contact from "./sections/Contact";
-import Articles from "./sections/Articles";
-import "./index.css";
-import ScrollTop from "./components/ScrollTop";
-import Skills from "./sections/Skills";
-import RecentActivity from "./sections/RecentActivity";
-import Services from "./sections/Services";
 import Hero from "./sections/Hero";
-import SpotlightOverlay from "./components/SpotlightOverlay";
-import Certificates from "./sections/Certificates";
-import ProfessionalProof from "./sections/ProfessionalProof";
-import InterviewMert from "./sections/InterviewMert";
-import SpiderGuide from "./components/SpiderGuide";
-import BootSequence from "./components/BootSequence";
-import TerminalMode from "./components/TerminalMode";
+import Works from "./sections/Works";
+import About from "./sections/About";
+import Articles from "./sections/Articles";
+import Contact from "./sections/Contact";
+import Lab from "./sections/Lab";
+import "./index.css";
+
+const Guide = lazy(() => import("./components/SpiderGuide"));
 
 export default function App() {
-  const [active, setActive] = useState<string>("about");
-
-  // pointer-follow halftone patch (body::before in index.css reads --mx/--my)
-  useEffect(() => {
-    const onMove = (e: PointerEvent) => {
-      document.body.style.setProperty("--mx", `${e.clientX}px`);
-      document.body.style.setProperty("--my", `${e.clientY}px`);
-    };
-    window.addEventListener("pointermove", onMove);
-    return () => window.removeEventListener("pointermove", onMove);
-  }, []);
-
-  // active section tracking
-  useEffect(() => {
-    const ids = ["about", "projects", "contact", "articles"];
-    const obs = new IntersectionObserver(
-      (entries) =>
-        entries.forEach((en) => en.isIntersecting && setActive(en.target.id)),
-      { rootMargin: "-40% 0px -55% 0px", threshold: [0, 0.2, 0.6] }
-    );
-    ids.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) obs.observe(el);
-    });
-    return () => obs.disconnect();
-  }, []);
-
+  // Load the question bank on first use, then keep the conversation between visits.
+  const [guide, setGuide] = useState<"idle" | "open" | "closed">("idle");
+  const ask = () => setGuide("open");
+  const music = useMusic();
+  const [synth, setSynth] = useState(false);
+  const play = () => setSynth(true);
   return (
-    <div>
-      <BootSequence />
-      <TerminalMode />
-      <Nav active={active} />
-      <SpiderGuide />
-      <main className="container-mx flex flex-col gap-20 pt-24 pb-16 md:gap-24 md:pb-20 lg:gap-32">
-        <Hero />
-        <About />
-        <ProfessionalProof />
-        <Works />
-        <InterviewMert />
-        <Skills />
-        <RecentActivity />
-        <Certificates />
-        <Services />
+    <>
+      <a href="#projects" className="skip">
+        Skip to projects
+      </a>
+      <Nav ask={ask} music={music} />
+      <main>
+        <Hero ask={ask} play={play} />
+        <div className="content">
+          <Works />
+          <About />
+          <Lab ask={ask} play={play} />
+          <Articles />
+        </div>
         <Contact />
-        <Articles />
-        <Footer />
       </main>
-      <ScrollTop />
-      <SpotlightOverlay />
-    </div>
+      {guide !== "idle" && (
+        <Suspense
+          fallback={
+            <p role="status" className="guide-loading">
+              Opening Spidey-Guide…
+            </p>
+          }
+        >
+          <Guide open={guide === "open"} onClose={() => setGuide("closed")} />
+        </Suspense>
+      )}
+      {synth && <Synth music={music} onClose={() => setSynth(false)} />}
+    </>
   );
 }

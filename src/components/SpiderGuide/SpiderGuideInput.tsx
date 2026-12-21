@@ -44,13 +44,17 @@ export default function SpiderGuideInput({
     if (e.key === "ArrowDown") {
       if (!suggestionsOpen || suggestions.length === 0) return;
       e.preventDefault();
-      onActiveIndexChange(activeIndex >= suggestions.length - 1 ? 0 : activeIndex + 1);
+      onActiveIndexChange(
+        activeIndex >= suggestions.length - 1 ? 0 : activeIndex + 1,
+      );
       return;
     }
     if (e.key === "ArrowUp") {
       if (!suggestionsOpen || suggestions.length === 0) return;
       e.preventDefault();
-      onActiveIndexChange(activeIndex <= 0 ? suggestions.length - 1 : activeIndex - 1);
+      onActiveIndexChange(
+        activeIndex <= 0 ? suggestions.length - 1 : activeIndex - 1,
+      );
       return;
     }
     if (e.key === "Escape") {
@@ -74,18 +78,20 @@ export default function SpiderGuideInput({
         type="text"
         role="combobox"
         className="pixel-guide-input"
-        placeholder="Ask anything about Mert..."
+        placeholder="Ask about Mert…"
         autoComplete="off"
         aria-label="Ask Spidey-Guide a question"
-        aria-expanded={suggestionsOpen}
-        aria-controls={listboxId}
+        aria-expanded={suggestionsOpen && suggestions.length > 0}
+        aria-controls={
+          suggestionsOpen && suggestions.length ? listboxId : undefined
+        }
         aria-activedescendant={activeOptionId ?? undefined}
         aria-autocomplete="list"
         value={value}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={handleKeyDown}
       />
-      <button type="submit" className="pixel-btn text-[10px]">
+      <button type="submit" className="pixel-btn primary">
         Send
       </button>
     </form>

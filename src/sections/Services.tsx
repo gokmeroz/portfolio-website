@@ -1,6 +1,3 @@
-import Section from "../components/Section";
-import SectionHeader from "../components/SectionHeader";
-
 const items = [
   {
     title: "Backend APIs & Services",
@@ -81,13 +78,7 @@ const items = [
 
 export default function Services() {
   return (
-    <Section>
-      <SectionHeader
-        eyebrow="Build Menu"
-        title="What I Build"
-        description="Backend-leaning full-stack solutions with data-driven features and fintech-grade reliability. Clean code, measurable outcomes."
-      />
-
+    <>
       <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
         {items.map((s, i) => (
           <article key={s.title} className="service-tile pixel-panel p-5">
@@ -111,6 +102,6 @@ export default function Services() {
           </article>
         ))}
       </div>
-    </Section>
+    </>
   );
 }

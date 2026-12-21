@@ -1,79 +1,74 @@
-import Section from "../components/Section";
 import SectionHeader from "../components/SectionHeader";
-import { experiences, type Experience } from "../data/experience";
-
-function ExperienceItem(props: Experience) {
-  const { id, title, company, location, date, bullets } = props;
-  return (
-    <li>
-      <article id={id} className="pixel-panel">
-        <div className="panel-bar">
-          <span>{date}</span>
-          <span>{location}</span>
-        </div>
-        <div className="p-4 sm:p-6">
-          <p className="text-sm font-bold uppercase tracking-[0.06em] text-[var(--color-accent)]">
-            {company}
-          </p>
-          <h3 className="mt-2 text-lg font-extrabold leading-7 text-[var(--color-text-base)] sm:text-xl">
-            {title}
-          </h3>
-
-          <ul className="pixel-list mt-5 max-w-4xl text-base leading-7 text-[var(--color-text-base)]">
-            {bullets.map((bullet) => (
-              <li key={bullet}>{bullet}</li>
-            ))}
-          </ul>
-        </div>
-      </article>
-    </li>
-  );
-}
-
-function EducationItem(props: {
-  degree: string;
-  school: string;
-  location: string;
-  date: string;
-}) {
-  const { degree, school, location, date } = props;
-  return (
-    <article className="pixel-panel pixel-panel--blue">
-      <div className="panel-bar panel-bar--blue">
-        <span>{date}</span>
-        <span>{location}</span>
-      </div>
-      <div className="p-4 sm:p-6">
-        <p className="text-sm font-bold uppercase tracking-[0.06em] text-[var(--color-accent)]">
-          {school}
-        </p>
-        <h3 className="mt-2 text-lg font-extrabold leading-7 text-[var(--color-text-base)] sm:text-xl">
-          {degree}
-        </h3>
-      </div>
-    </article>
-  );
-}
+import { experiences } from "../data/experience";
+import Certificates from "./Certificates";
+import Skills from "./Skills";
+import RecentActivity from "./RecentActivity";
+import Services from "./Services";
+import TradingCard from "../components/HeroScene/TradingCard";
 
 export default function About() {
   return (
-    <Section id="about">
-      <SectionHeader eyebrow="Career Log" title="Experience" />
-      <ol className="timeline">
-        {experiences.map((experience) => (
-          <ExperienceItem key={experience.id} {...experience} />
-        ))}
-      </ol>
-
-      <div className="mt-16">
-        <SectionHeader eyebrow="Academy Log" title="Education" />
-        <EducationItem
-          degree="B.Sc. in Computer Engineering"
-          school="Bahçeşehir University"
-          location="Istanbul, Turkey"
-          date="Oct 2021 - Aug 2025"
-        />
+    <section id="about">
+      <SectionHeader eyebrow="02 / Profile" title="About me" />
+      <div className="bio">
+        <div>
+          <p className="lede">
+            I’m Mert, a software engineer from Istanbul. I’ve been building
+            things since I was a kid.
+          </p>
+          <p>
+            I like working on the parts of an app you rarely see. At Halkbank I
+            wrote attendance logic for a system serving over 10,000 employees.
+            For Nummoria I built the whole thing, from the database to the
+            dashboard.
+          </p>
+          <p>
+            Most days I write Node.js, C# or Python. Away from the keyboard, I’m
+            into football, combat sports, comics and the markets.
+          </p>
+        </div>
+        <div className="pixel-panel portrait">
+          <TradingCard />
+        </div>
       </div>
-    </Section>
+      <h3 className="subheading">Experience & education</h3>
+      {experiences.map((job) => (
+        <details key={job.id} id={job.id} className="entry">
+          <summary>
+            <strong>{job.company.split(" — ")[0]}</strong>
+            <span>{job.title}</span>
+            <time>{job.date}</time>
+          </summary>
+          <ul className="pixel-list">
+            {job.bullets.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        </details>
+      ))}
+      <div className="education">
+        <strong>Bahçeşehir University</strong>
+        <span>B.Sc. in Computer Engineering</span>
+        <time>Oct 2021 - Aug 2025</time>
+      </div>
+      <div className="index-list">
+        <details id="skills">
+          <summary>Skills & tools</summary>
+          <Skills />
+        </details>
+        <details id="recent-activity">
+          <summary>Recent activity</summary>
+          <RecentActivity />
+        </details>
+        <details id="certificates">
+          <summary>Certificates</summary>
+          <Certificates />
+        </details>
+        <details id="services">
+          <summary>What I build</summary>
+          <Services />
+        </details>
+      </div>
+    </section>
   );
 }

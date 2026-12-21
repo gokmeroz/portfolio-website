@@ -1,7 +1,6 @@
+import Modal from "../components/Modal";
 // src/sections/Certificates.tsx
 import { useEffect, useRef, useState } from "react";
-import Section from "../components/Section";
-import SectionHeader from "../components/SectionHeader";
 import supervisedLearningWithScikitLearn from "../assets/certificates/supervised-learning-with-scikit-learn.webp";
 import supervisedLearningWithScikitLearnThumb from "../assets/certificates/supervised-learning-with-scikit-learn-thumb.webp";
 import metaIntroDatabases from "../assets/certificates/meta-intro-databases.webp";
@@ -83,7 +82,9 @@ export default function Certificates() {
       if (e.key === "Escape") {
         setActive(null);
       } else if (e.key === "ArrowLeft") {
-        setActive((i) => (i == null ? 0 : (i - 1 + groups.length) % groups.length));
+        setActive((i) =>
+          i == null ? 0 : (i - 1 + groups.length) % groups.length,
+        );
       } else if (e.key === "ArrowRight") {
         setActive((i) => (i == null ? 0 : (i + 1) % groups.length));
       }
@@ -100,9 +101,7 @@ export default function Certificates() {
   const openItem = active != null ? groups[active] : null;
 
   return (
-    <Section id="certificates">
-      <SectionHeader eyebrow="Achievements" title="Certificates" />
-
+    <>
       <div className="grid grid-cols-2 gap-6 md:grid-cols-3 lg:grid-cols-4 lg:gap-8">
         {groups.map((g, i) => (
           <button
@@ -135,18 +134,8 @@ export default function Certificates() {
       </div>
 
       {openItem && (
-        <div
-          className="fixed inset-0 z-[300] flex items-center justify-center bg-[var(--color-ink)]/80 p-6"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) closeModal();
-          }}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label={`${openItem.title} — ${openItem.from}`}
-            className="pixel-panel relative flex w-full max-w-4xl flex-col overflow-hidden"
-          >
+        <Modal label={openItem.title} onClose={closeModal}>
+          <div className="pixel-panel relative flex w-full max-w-4xl flex-col overflow-hidden">
             <div className="flex-none flex items-start justify-between gap-3 border-b-4 border-[var(--color-border)] bg-[var(--color-accent-3)] px-4 py-3">
               <div className="min-w-0">
                 <h3 className="text-sm font-bold text-[var(--color-ink)] sm:text-base">
@@ -169,6 +158,7 @@ export default function Certificates() {
 
             <div className="flex items-center justify-center bg-[var(--color-surface-2)] p-2">
               <img
+                key={openItem.certificate_url}
                 src={openItem.certificate_url}
                 alt={`${openItem.title} certificate from ${openItem.from}`}
                 className="max-h-[65vh] w-full object-contain"
@@ -182,7 +172,7 @@ export default function Certificates() {
                   type="button"
                   onClick={() =>
                     setActive((i) =>
-                      i == null ? 0 : (i - 1 + groups.length) % groups.length
+                      i == null ? 0 : (i - 1 + groups.length) % groups.length,
                     )
                   }
                   className="pixel-btn !text-[10px]"
@@ -208,8 +198,8 @@ export default function Certificates() {
               </button>
             </div>
           </div>
-        </div>
+        </Modal>
       )}
-    </Section>
+    </>
   );
 }
